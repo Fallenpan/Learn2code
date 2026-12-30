@@ -1,0 +1,779 @@
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const SUPABASE_URL = window.CODECRAFT_CONFIG?.supabaseUrl || '';
+const SUPABASE_ANON_KEY = window.CODECRAFT_CONFIG?.supabaseAnonKey || '';
+const supabaseClient = window.supabase?.createClient && SUPABASE_URL && SUPABASE_ANON_KEY
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } })
+  : null;
+const state = {
+  user: null,
+  session: null,
+  settings: null,
+  activeCoach: 0,
+  authMode: 'login',
+  view: 'home',
+  lang: 'python',
+  playData: null,
+  blockSequence: [],
+  lastOutput: '',
+  socket: null,
+  fightLang: 'python',
+  fightMatch: null,
+  fightPuzzle: null,
+  fightBlocks: []
+};
+
+const coaches = [
+  { name: 'ไซนับ', initial: 'ซ', specialty: 'All coding tracks' },
+  { name: 'PySage', initial: 'P', specialty: 'Python basics' },
+  { name: 'LuaFox', initial: 'L', specialty: 'Lua scripts' },
+  { name: 'BlockBuddy', initial: 'B', specialty: 'Block coding' },
+  { name: 'AlgoKnight', initial: 'A', specialty: 'Algorithms and puzzles' },
+  { name: 'LoopNinja', initial: 'N', specialty: 'Loops and iteration' },
+  { name: 'ByteSpark', initial: 'S', specialty: 'Functions and returns' },
+  { name: 'SyntaxOwl', initial: 'O', specialty: 'Debugging and errors' },
+  { name: 'LogicLynx', initial: 'X', specialty: 'Conditions and logic' },
+  { name: 'PixelBot', initial: 'G', specialty: 'Game programming' },
+  { name: 'DataDrake', initial: 'D', specialty: 'Lists and arrays' },
+  { name: 'StackCat', initial: 'C', specialty: 'Strings and text' }
+];
+
+const lessons = [
+  { title: 'What is programming?', intro: 'Programming means giving a computer clear instructions to follow. Think of it like writing a recipe: each step needs to be in the right order.', section: 'Key ideas', bullets: ['A program is a set of instructions a computer follows.', 'Instructions should be clear and ordered.', 'Big problems are easier when you split them into smaller tasks.'], example: '# Your first command\nprint("Hello, world!")', tip: 'Imagine teaching a robot to make a drink. What steps would you give it?' },
+  { title: 'Commands and sequence', intro: 'Computers usually run instructions from top to bottom. Changing the order can change the result.', section: 'Understand sequence', bullets: ['One line can represent one instruction.', 'A wrong order can produce an unexpected result.', 'Plan the steps before you start coding.'], example: 'print("Step 1: Get a cup")\nprint("Step 2: Add water")\nprint("Step 3: Ready to drink")', tip: 'Swap the first two lines and notice how the output order changes.' },
+  { title: 'Variables and data', intro: 'A variable is a named place to store information so you can use it later. Data can be text, numbers, or true/false values.', section: 'Basic data types', bullets: ['Strings are text, such as "Hello".', 'Numbers can be whole numbers or decimals.', 'Booleans are either True or False.'], example: 'name = "Mali"\nscore = 10\nprint(name)\nprint(score)', tip: 'Choose names that explain what they store. score is clearer than x.' },
+  { title: 'Conditions: make decisions', intro: 'Conditions let a program choose what to do based on information, such as checking whether a score meets a target.', section: 'The if / else idea', bullets: ['if checks a condition.', 'When the condition is true, the if block runs.', 'else handles the other case.'], example: 'score = 75\nif score >= 50:\n    print("Pass")\nelse:\n    print("Try again")', tip: '>= means greater than or equal to. == checks whether two values are equal.' },
+  { title: 'Loops: repeat actions', intro: 'Loops let a program repeat instructions without writing the same lines again and again.', section: 'Meet the for loop', bullets: ['Use a loop to repeat an action a set number of times.', 'Loops help reduce repeated code.', 'Always make sure your loop can finish.'], example: 'for number in range(3):\n    print("Keep practicing")', tip: 'range(3) runs the loop three times, starting at zero.' }
+];
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function showToast(message) {
+  const toast = $('#toast');
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.add('hidden'), 3200);
+}
+async function api(url, options = {}) {
+  if (!supabaseClient) throw new Error('The account service could not load. Refresh the page or check the Supabase client script.');
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  state.session = session;
+  const headers = { ...(options.headers || {}) };
+  if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
+  const response = await fetch(url, { ...options, credentials: 'same-origin', headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+function syncHeader() {
+  const loggedIn = Boolean(state.user);
+  $('#login-open').classList.toggle('hidden', loggedIn);
+  $('#signup-open').classList.toggle('hidden', loggedIn);
+  $('#logout-button').classList.toggle('hidden', !loggedIn);
+  $('#user-pill').classList.toggle('hidden', !loggedIn);
+  $('#dashboard-nav')?.classList.toggle('hidden', !loggedIn);
+  $('#header-dev-badge')?.classList.toggle('hidden', !loggedIn || state.user.role !== 'dev');
+  $('#dev-nav')?.classList.toggle('hidden', !loggedIn || state.user.role !== 'dev');
+  if (loggedIn) {
+    $('#header-username').textContent = state.user.displayName || state.user.username;
+    $('#header-rating').textContent = state.user.rating;
+    $('#fight-rating').textContent = state.user.rating;
+    if ($('#dashboard-rating')) $('#dashboard-rating').textContent = state.user.rating;
+    if ($('#dashboard-username')) $('#dashboard-username').textContent = state.user.displayName || state.user.username;
+  }
+}
+function openAuth(mode = 'login', after = null) {
+  state.authMode = mode;
+  state.afterAuth = after;
+  renderAuthMode();
+  $('#auth-message').textContent = '';
+  $('#auth-modal').classList.remove('hidden');
+  document.body.classList.add('auth-open');
+  setTimeout(() => $(mode === 'register' ? '#auth-username' : '#auth-login').focus(), 50);
+}
+function closeAuth() { $('#auth-modal').classList.add('hidden'); document.body.classList.remove('auth-open'); }
+function renderAuthMode() {
+  const register = state.authMode === 'register';
+  $$('.auth-switch button').forEach(button => button.classList.toggle('active', button.dataset.authMode === state.authMode));
+  $('#auth-title').textContent = register ? 'Create your account' : 'Welcome back';
+  $('#auth-subtitle').textContent = register ? 'Create an account to save your progress and enter the arena.' : 'Sign in to continue your coding journey.';
+  $('#auth-eyebrow').textContent = register ? 'CREATE YOUR ACCOUNT' : 'WELCOME TO THE ARENA';
+  $('#username-field').classList.toggle('hidden', !register);
+  $('#login-field').classList.toggle('hidden', register);
+  $('#email-field').classList.toggle('hidden', !register);
+  $('#auth-password').autocomplete = register ? 'new-password' : 'current-password';
+  $('#auth-submit').innerHTML = register ? 'Create Account <span>→</span>' : 'Sign In <span>→</span>';
+}
+function setView(view) {
+  if (view === 'dev' && state.user?.role !== 'dev') { showToast('DEV access is required.'); return; }
+  if (view !== 'home' && !state.user) {
+    openAuth('login', () => setView(view));
+    return;
+  }
+  state.view = view;
+  const elementView = view === 'puzzles' ? 'play' : view;
+  document.body.classList.toggle('app-mode', view !== 'home');
+  document.body.classList.toggle('home-mode', view === 'home');
+  $$('.view').forEach(el => el.classList.toggle('active', el.id === `${elementView}-view`));
+  $$('.nav-link').forEach(el => el.classList.toggle('active', el.dataset.nav === view));
+  $('.main-nav').classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (view === 'dashboard') { $('#dashboard-username').textContent = state.user?.displayName || state.user?.username || 'coder'; $('#dashboard-rating').textContent = state.user?.rating || 200; }
+  if (view === 'learn') renderLesson(0);
+  if (view === 'play') loadPractice(state.lang);
+  if (view === 'puzzles') loadRandomPractice(state.lang);
+  if (view === 'fight') { refreshLeaderboard(); connectSocket(); }
+  if (view === 'coaches') renderCoaches();
+  if (view === 'help') bindHelpSearch();
+  if (view === 'settings') loadSettings();
+  if (view === 'dev') loadDevConsole();
+}
+function gatedAction(action) {
+  if (!state.user) return openAuth('register', action);
+  action?.();
+}
+
+// Code executes on the learner's device in an isolated Web Worker, not on this server.
+const workerSource = `
+let pyodidePromise;
+let fengariPromise;
+async function runPython(code) {
+  if (!pyodidePromise) {
+    importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
+    pyodidePromise = loadPyodide();
+  }
+  const pyodide = await pyodidePromise;
+  let output = '';
+  pyodide.setStdout({ batched: text => { output += text + '\\n'; } });
+  pyodide.setStderr({ batched: text => { output += text + '\\n'; } });
+  try { await pyodide.runPythonAsync(code); return { ok: true, output: output.replace(/\\n$/, '') }; }
+  catch (error) { return { ok: false, error: String(error), output }; }
+}
+async function runLua(code) {
+  if (!fengariPromise) fengariPromise = import('https://esm.sh/fengari@0.1.4');
+  const f = await fengariPromise;
+  const { lua, lauxlib, lualib, to_luastring, to_jsstring } = f;
+  const L = lauxlib.luaL_newstate();
+  lualib.luaL_openlibs(L);
+  let output = '';
+  lua.lua_pushjsfunction(L, (state) => {
+    const count = lua.lua_gettop(state); const parts = [];
+    for (let i = 1; i <= count; i++) { const value = lua.lua_tolstring(state, i); parts.push(value ? to_jsstring(value) : 'nil'); }
+    output += parts.join('\\t') + '\\n'; return 0;
+  });
+  lua.lua_setglobal(L, to_luastring('print'));
+  let status = lauxlib.luaL_loadstring(L, to_luastring(code));
+  if (status === lua.LUA_OK) status = lua.lua_pcall(L, 0, lua.LUA_MULTRET, 0);
+  if (status !== lua.LUA_OK) { const err = lua.lua_tostring(L, -1); return { ok: false, error: err ? to_jsstring(err) : 'Lua error', output }; }
+  return { ok: true, output: output.replace(/\\n$/, '') };
+}
+self.onmessage = async ({ data }) => {
+  try { const result = data.lang === 'python' ? await runPython(data.code) : await runLua(data.code); self.postMessage(result); }
+  catch (error) { self.postMessage({ ok: false, error: String(error), output: '' }); }
+};`;
+let codeWorker = null;
+let codeWorkerUrl = null;
+function getCodeWorker() {
+  if (codeWorker) return codeWorker;
+  if (!codeWorkerUrl) codeWorkerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+  codeWorker = new Worker(codeWorkerUrl);
+  return codeWorker;
+}
+function executeCode(lang, code, timeout = 10000) {
+  return new Promise(resolve => {
+    const worker = getCodeWorker();
+    let settled = false;
+    const finish = result => {
+      if (settled) return; settled = true; clearTimeout(timer);
+      worker.removeEventListener('message', onMessage);
+      resolve(result);
+    };
+    const onMessage = event => finish(event.data);
+    const timer = setTimeout(() => {
+      if (codeWorker) codeWorker.terminate();
+      codeWorker = null;
+      finish({ ok: false, error: 'The program took too long, so it was stopped to keep the page responsive.', output: '' });
+    }, timeout);
+    worker.addEventListener('message', onMessage, { once: true });
+    worker.postMessage({ lang, code });
+  });
+}
+
+function renderLesson(index) {
+  const lesson = lessons[index];
+  const completedLessons = state.user?.progress?.lessons || [];
+  $('#lesson-progress-count').textContent = `${completedLessons.length} / ${lessons.length}`;
+  $$('.lesson-nav').forEach(button => button.classList.toggle('active', Number(button.dataset.lesson) === index));
+  $('#lesson-content').innerHTML = `
+    <span class="lesson-kicker">LESSON ${String(index + 1).padStart(2, '0')} / 05</span>
+    <h2>${escapeHtml(lesson.title)}</h2><p>${escapeHtml(lesson.intro)}</p>
+    <h3>${escapeHtml(lesson.section)}</h3>
+    <ul>${lesson.bullets.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+    <div class="lesson-example">${escapeHtml(lesson.example)}</div>
+    <div class="lesson-tip"><b>Think about it:</b> ${escapeHtml(lesson.tip)}</div>
+    <div class="lesson-next"><span class="muted">${completedLessons.includes(index) ? 'Completed' : `Lesson ${index + 1} of ${lessons.length}`}</span><div><button class="button button-outline" id="complete-lesson" ${completedLessons.includes(index) ? 'disabled' : ''}>${completedLessons.includes(index) ? 'Completed ✓' : 'Mark complete'}</button> <button class="button button-primary" id="next-lesson" ${index === lessons.length - 1 ? 'disabled' : ''}>Next lesson <span>→</span></button></div></div>`;
+  $('#next-lesson').addEventListener('click', () => renderLesson(Math.min(index + 1, lessons.length - 1)));
+  $('#complete-lesson').addEventListener('click', async () => {
+    try { const result = await api('/api/lessons/complete', { method: 'POST', body: JSON.stringify({ lessonIndex: index }) }); state.user.progress.lessons = result.progress; renderLesson(index); showToast('Lesson progress saved.'); }
+    catch (error) { showToast(error.message); }
+  });
+}
+
+async function loadPractice(lang) {
+  state.lang = lang;
+  state.randomMode = false;
+  state.blockSequence = [];
+  $$('.mode-button').forEach(button => button.classList.toggle('active', button.dataset.lang === lang));
+  $('#challenge-card').innerHTML = '<div class="loading-state">Loading challenge…</div>';
+  $('#workspace-card').innerHTML = '';
+  try {
+    state.playData = await api(`/api/puzzles/${lang}`);
+    renderPractice();
+  } catch (error) { $('#challenge-card').innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`; }
+}
+async function loadRandomPractice(lang) {
+  state.lang = lang;
+  state.randomMode = true;
+  state.blockSequence = [];
+  $$('.mode-button').forEach(button => button.classList.toggle('active', button.dataset.lang === lang));
+  $('#challenge-card').innerHTML = '<div class="loading-state">Picking a random challenge…</div>';
+  $('#workspace-card').innerHTML = '';
+  try {
+    state.playData = await api(`/api/puzzles/random/${lang}`);
+    renderPractice();
+  } catch (error) { $('#challenge-card').innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`; }
+}
+function renderPractice() {
+  const data = state.playData;
+  if (!data) return;
+  $('#progress-count').textContent = `${data.completed}/${data.total}`;
+  $('#progress-fill').style.width = `${Math.round((data.completed / data.total) * 100)}%`;
+  $('#progress-caption').textContent = data.completed === data.total ? 'Amazing! You solved every challenge.' : 'Solve a challenge to unlock the next one.';
+  const puzzle = data.current;
+  if (data.completed >= data.total || !puzzle) {
+    $('#challenge-card').innerHTML = `<div class="empty-state"><div style="font-size:34px;margin-bottom:12px">🏆</div><h2>Great work! You completed every challenge.</h2><p>Review a lesson or head to the Fight Arena for a match.</p><button class="button button-primary" id="go-fight">Go to Fight Arena →</button></div>`;
+    $('#go-fight').addEventListener('click', () => setView('fight'));
+    $('#workspace-card').innerHTML = '';
+    return;
+  }
+  const label = { python: 'PYTHON', lua: 'LUA', block: 'BLOCK CODING' }[state.lang];
+  $('#challenge-card').innerHTML = `<div class="challenge-top"><span class="challenge-number">${label} · ${state.randomMode ? 'RANDOM PICK' : `CHALLENGE ${String(data.completed + 1).padStart(2, '0')}`}</span><span class="difficulty">${escapeHtml(puzzle.difficulty)}</span></div><h2>${escapeHtml(puzzle.title)}</h2><p>${escapeHtml(puzzle.description)}</p><div class="hint-line"><b>Hint:</b> ${escapeHtml(puzzle.hint)}</div>`;
+  if (state.lang === 'block') renderBlockWorkspace(puzzle, false);
+  else renderCodeWorkspace(puzzle, false);
+}
+function renderCodeWorkspace(puzzle, isFight) {
+  const container = isFight ? $('#fight-workspace') : $('#workspace-card');
+  if (!container) return;
+  const activeLang = isFight ? state.fightLang : state.lang;
+  container.innerHTML = `<div class="editor-head"><b>Code editor</b><span>${activeLang === 'python' ? 'PYTHON 3' : 'LUA'} · EDITOR</span></div>
+    <textarea id="code-input" class="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor">${escapeHtml(puzzle.starter || '')}</textarea>
+    <div class="editor-actions"><button class="button button-soft" id="run-code">▶ Run code</button><button class="button button-primary" id="${isFight ? 'submit-fight' : 'check-answer'}">${isFight ? 'Submit answer' : 'Check answer'} <span>→</span></button></div>
+    <div class="output-panel"><div class="output-head"><span>OUTPUT</span><span id="output-state">READY</span></div><div class="output-text" id="output-text">Press Run code to see the output.</div></div><div id="answer-feedback"></div>`;
+  $('#run-code', container).addEventListener('click', () => runEditorCode(container));
+  if (isFight) $('#submit-fight', container).addEventListener('click', submitFightAnswer);
+  else $('#check-answer', container).addEventListener('click', checkPracticeAnswer);
+  $('#code-input', container).addEventListener('keydown', event => {
+    if (event.key === 'Tab') { event.preventDefault(); const input = event.currentTarget; const start = input.selectionStart; const end = input.selectionEnd; input.setRangeText('    ', start, end, 'end'); }
+  });
+}
+async function runEditorCode(container) {
+  const code = $('#code-input', container).value;
+  const outputNode = $('#output-text', container);
+  const stateNode = $('#output-state', container);
+  outputNode.textContent = 'Running…'; outputNode.classList.remove('error'); stateNode.textContent = 'RUNNING';
+  const activeLang = container.id === 'fight-workspace' ? state.fightLang : state.lang;
+  const result = await executeCode(activeLang, code);
+  state.lastOutput = result.output || '';
+  if (result.ok) { outputNode.textContent = result.output || '(No output)'; stateNode.textContent = 'DONE'; }
+  else { outputNode.textContent = result.error || 'An error occurred'; outputNode.classList.add('error'); stateNode.textContent = 'ERROR'; }
+  return result;
+}
+async function checkPracticeAnswer() {
+  const container = $('#workspace-card');
+  const result = await runEditorCode(container);
+  if (!result.ok) { $('#answer-feedback').innerHTML = '<div class="success-banner" style="background:rgba(255,130,145,.07);border-color:rgba(255,130,145,.2);color:#ffabb4">Your program has an error. Fix it before checking your answer.</div>'; return; }
+  await submitPracticeAnswer(result.output, $('#code-input', container).value);
+}
+async function submitPracticeAnswer(answer, sourceCode = '') {
+  const puzzle = state.playData.current;
+  try {
+    const result = await api('/api/puzzles/check', { method: 'POST', body: JSON.stringify({ lang: state.lang, puzzleId: puzzle.id, answer, sourceCode, attemptToken: state.playData.attemptToken }) });
+    if (!result.correct) { $('#answer-feedback').innerHTML = `<div class="success-banner" style="background:rgba(255,179,106,.07);border-color:rgba(255,179,106,.2);color:#ffd09f">${escapeHtml(result.message)}</div>`; return; }
+    state.playData.completed = result.completed;
+    $('#answer-feedback').innerHTML = `<div class="success-banner">✓ ${escapeHtml(result.message)} ${result.finished ? 'All challenges completed!' : 'Loading the next challenge…'}</div>`;
+    showToast(result.finished ? 'All challenges completed!' : 'Correct! The next challenge is unlocked.');
+    setTimeout(() => state.randomMode ? loadRandomPractice(state.lang) : loadPractice(state.lang), 950);
+  } catch (error) { showToast(error.message); }
+}
+function renderBlockWorkspace(puzzle, isFight) {
+  const container = isFight ? $('#fight-workspace') : $('#workspace-card');
+  if (!container) return;
+  const blocks = puzzle.blockOptions || [];
+  const seq = isFight ? state.fightBlocks : state.blockSequence;
+  container.innerHTML = `<div class="editor-head"><b>Block workspace</b><span>DRAG & DROP</span></div><div class="block-layout"><div class="block-area"><h4>BLOCK PALETTE · Drag blocks</h4><div class="block-palette" id="block-palette">${blocks.map(block => `<button draggable="true" class="code-block ${escapeHtml(block.color)}" data-block-id="${escapeHtml(block.id)}">${escapeHtml(block.label)}</button>`).join('')}</div></div><div class="block-area"><h4>YOUR PROGRAM · Sequence</h4><div class="workspace-drop" id="block-drop"><div class="workspace-placeholder">Drop blocks here or click a block on the left.</div></div></div></div><div class="editor-actions"><button class="button button-soft" id="clear-blocks">Clear blocks</button><button class="button button-primary" id="${isFight ? 'submit-fight' : 'check-answer'}">${isFight ? 'Submit answer' : 'Check answer'} <span>→</span></button></div><div id="answer-feedback"></div>`;
+  const addBlock = id => { seq.push(id); updateBlockDrop(container, blocks, seq); };
+  $$('.code-block', container).forEach(button => {
+    button.addEventListener('click', () => addBlock(button.dataset.blockId));
+    button.addEventListener('dragstart', event => { event.dataTransfer.setData('text/plain', button.dataset.blockId); });
+  });
+  const drop = $('#block-drop', container);
+  drop.addEventListener('dragover', event => event.preventDefault());
+  drop.addEventListener('drop', event => { event.preventDefault(); const id = event.dataTransfer.getData('text/plain'); if (blocks.some(block => block.id === id)) addBlock(id); });
+  $('#clear-blocks', container).addEventListener('click', () => { seq.splice(0, seq.length); updateBlockDrop(container, blocks, seq); });
+  if (isFight) $('#submit-fight', container).addEventListener('click', submitFightAnswer);
+  else $('#check-answer', container).addEventListener('click', () => submitPracticeAnswer([...state.blockSequence]));
+  updateBlockDrop(container, blocks, seq);
+}
+function updateBlockDrop(container, blocks, sequence) {
+  const drop = $('#block-drop', container);
+  if (!drop) return;
+  if (!sequence.length) { drop.innerHTML = '<div class="workspace-placeholder">Drop blocks here or click a block on the left.</div>'; return; }
+  drop.innerHTML = sequence.map((id, index) => {
+    const block = blocks.find(item => item.id === id);
+    return `<button class="code-block ${escapeHtml(block?.color || 'purple')}" data-remove-index="${index}">${escapeHtml(block?.label || id)} <span class="block-remove">×</span></button>`;
+  }).join('');
+  $$('[data-remove-index]', drop).forEach(button => button.addEventListener('click', () => { sequence.splice(Number(button.dataset.removeIndex), 1); updateBlockDrop(container, blocks, sequence); }));
+}
+
+async function connectSocket() {
+  if (state.socket?.connected) return;
+  if (state.socket) state.socket.disconnect();
+  if (!supabaseClient || typeof window.io !== 'function') { showToast('Could not connect to the arena.'); return; }
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session?.access_token) return;
+  state.session = session;
+  const socket = window.io({ auth: { accessToken: session.access_token } });
+  state.socket = socket;
+  socket.on('connect_error', err => showToast(err.message || 'Could not connect to the arena.'));
+  socket.on('fight:waiting', ({ lang }) => {
+    $('#queue-note').textContent = `Searching for a ${lang.toUpperCase()} opponent…`;
+    $('#find-opponent').disabled = true; $('#find-opponent').textContent = 'Finding an opponent…';
+  });
+  socket.on('fight:matched', payload => {
+    state.fightMatch = payload; state.fightPuzzle = payload.puzzle; state.fightBlocks = [];
+    $('#fight-lobby').classList.add('hidden'); $('#fight-match').classList.remove('hidden');
+    renderFightMatch(payload, true);
+  });
+  socket.on('fight:point', payload => {
+    state.fightMatch = { ...state.fightMatch, players: payload.players };
+    updateFightScore(payload.players);
+    const mine = payload.pointFor === state.user?.id;
+    const status = $('#fight-status');
+    if (status) status.textContent = mine ? 'Correct! You scored a point. Preparing the next challenge…' : 'Your opponent scored first. Moving to the next challenge…';
+  });
+  socket.on('fight:next', payload => { state.fightMatch = payload; state.fightPuzzle = payload.puzzle; state.fightBlocks = []; renderFightMatch(payload, false); });
+  socket.on('fight:wrong', payload => showToast(payload.message || 'That answer is not correct yet.'));
+  socket.on('fight:error', payload => { showToast(payload.message || 'A match error occurred.'); resetFightLobby(); });
+  socket.on('fight:finished', async payload => {
+    updateFightScore(payload.players);
+    const won = payload.winnerId === state.user?.id;
+    $('#fight-match').innerHTML = `<div class="fight-finished"><div class="trophy">${won ? '🏆' : '🤝'}</div><span class="mini-label">MATCH COMPLETE</span><h2>${won ? 'You won!' : 'Match complete.'}</h2><p>${won ? 'Great work! You earned 8 ELO.' : 'Good effort. Practice and come back for another match.'}</p><div class="match-players" id="final-scores"></div><button class="button button-primary" id="fight-again">Play again <span>→</span></button></div>`;
+    $('#final-scores').innerHTML = payload.players.map(player => `<div class="match-player"><strong>${escapeHtml(player.username)}</strong><small>ELO ${player.rating}</small><span class="score">${player.score}</span></div>`).join('<div class="match-vs">VS</div>');
+    await refreshMe(); await refreshLeaderboard();
+    $('#fight-again').addEventListener('click', resetFightLobby);
+  });
+  socket.on('fight:left', resetFightLobby);
+}
+function updateFightScore(players = []) {
+  const target = $('#fight-scoreboard');
+  if (!target) return;
+  target.innerHTML = players.map(player => `<div class="match-player"><strong>${escapeHtml(player.username)}</strong><small>ELO ${player.rating}</small><span class="score">${player.score}</span></div>`).join('<div class="match-vs">VS</div>');
+}
+function renderFightMatch(payload, initial) {
+  const match = payload;
+  const me = match.players?.find(player => player.id === state.user?.id);
+  const opponent = match.players?.find(player => player.id !== state.user?.id);
+  const puzzle = match.puzzle || state.fightPuzzle;
+  $('#fight-match').innerHTML = `<div class="match-players" id="fight-scoreboard"><div class="match-player"><strong>${escapeHtml(me?.username || state.user.username)}</strong><small>ELO ${me?.rating ?? state.user.rating}</small><span class="score">${me?.score ?? 0}</span></div><div class="match-vs">VS</div><div class="match-player"><strong>${escapeHtml(opponent?.username || 'Opponent')}</strong><small>ELO ${opponent?.rating ?? '—'}</small><span class="score">${opponent?.score ?? 0}</span></div></div><div class="fight-challenge"><span class="mini-label">ROUND ${payload.round || 1} · ${state.fightLang.toUpperCase()}</span><h3>${escapeHtml(puzzle.title)}</h3><p>${escapeHtml(puzzle.description)}</p><div id="fight-workspace"></div><div class="fight-status" id="fight-status">${initial ? 'Start solving! The first correct answer earns one point.' : 'The next challenge is ready. Keep going!'}</div></div>`;
+  state.fightPuzzle = puzzle;
+  if (state.fightLang === 'block') renderBlockWorkspace(puzzle, true);
+  else renderCodeWorkspace(puzzle, true);
+}
+async function submitFightAnswer() {
+  if (!state.socket || !state.fightMatch || !state.fightPuzzle) return showToast('There is no active match.');
+  let answer;
+  let sourceCode = '';
+  if (state.fightLang === 'block') answer = [...state.fightBlocks];
+  else {
+    const container = $('#fight-workspace');
+    sourceCode = $('#code-input', container).value;
+    const result = await runEditorCode(container);
+    if (!result.ok) { showToast('Your program has an error. Fix it before submitting.'); return; }
+    answer = result.output;
+  }
+  state.socket.emit('fight:submit', { matchId: state.fightMatch.matchId, puzzleId: state.fightPuzzle.id, roundToken: state.fightMatch.roundToken, sourceCode, answer });
+  const status = $('#fight-status'); if (status) status.textContent = 'Answer submitted. Checking…';
+}
+function resetFightLobby() {
+  state.fightMatch = null; state.fightPuzzle = null; state.fightBlocks = [];
+  $('#fight-lobby').classList.remove('hidden'); $('#fight-match').classList.add('hidden');
+  $('#find-opponent').disabled = false; $('#find-opponent').innerHTML = 'Find an opponent <span>→</span>';
+  $('#queue-note').textContent = 'The match starts when another player joins the queue.';
+}
+async function refreshLeaderboard() {
+  try {
+    const { players } = await api('/api/leaderboard');
+    $('#leaderboard-list').innerHTML = players.length ? players.map(player => `<div class="leaderboard-row"><span><b class="rank">${String(player.rank).padStart(2, '0')}</b> ${escapeHtml(player.username)}</span><b class="elo">${player.rating} ELO</b></div>`).join('') : '<p class="muted">No players on the leaderboard yet.</p>';
+  } catch { $('#leaderboard-list').innerHTML = '<p class="muted">Could not load the leaderboard.</p>'; }
+}
+async function refreshMe() {
+  const { user } = await api('/api/me');
+  state.user = user; syncHeader();
+}
+
+// Coding coaches: focused, built-in explanations (no external AI service required).
+function renderCoaches() {
+  const grid = $('#coach-grid');
+  if (!grid) return;
+  grid.innerHTML = coaches.map((coach, index) => `<button class="coach-choice ${index === state.activeCoach ? 'active' : ''}" data-coach="${index}"><span class="coach-avatar">${escapeHtml(coach.initial)}</span><span><b>${escapeHtml(coach.name)}</b><small>${escapeHtml(coach.specialty)}</small></span></button>`).join('');
+  const coach = coaches[state.activeCoach];
+  $('#coach-avatar').textContent = coach.initial;
+  $('#coach-name').textContent = coach.name;
+  $('#coach-specialty').textContent = coach.specialty;
+  $('#coach-welcome').textContent = `Hi! I'm ${coach.name}. Tell me which part of ${coach.specialty.toLowerCase()} you are working on.`;
+}
+$('#coach-grid')?.addEventListener('click', event => {
+  const button = event.target.closest('[data-coach]');
+  if (!button) return;
+  state.activeCoach = Number(button.dataset.coach);
+  renderCoaches();
+});
+$('#ask-coach')?.addEventListener('click', () => {
+  const question = $('#coach-question').value.trim().toLowerCase();
+  const coach = coaches[state.activeCoach];
+  if (!question) { $('#coach-answer').textContent = 'Write a question first, and your coach will suggest a next step.'; return; }
+  let answer;
+  if (/loop|repeat|for |while/.test(question)) answer = 'A loop repeats a small group of instructions. Start with a clear stopping point: for a fixed number of repeats, use a for loop. Try printing the numbers 1, 2, and 3 before adding anything more.';
+  else if (/variable|store|value/.test(question)) answer = 'A variable gives a value a name. Choose a name that describes the value, assign it with =, then print it to check what it contains. Example: score = 12; print(score).';
+  else if (/if|else|condition|true|false/.test(question)) answer = 'A condition is a yes-or-no test. The if branch runs when the condition is true; else handles the other case. Test one boundary value below the limit and one at the limit.';
+  else if (/function|return|def /.test(question)) answer = 'A function groups instructions under a name. Give it the information it needs as parameters, and use return when you want to send a result back. Test it with one simple input first.';
+  else if (/error|bug|debug|wrong/.test(question)) answer = 'Read the first error line carefully. Check spelling, matching parentheses and quotation marks, indentation, and the line mentioned in the message. Then run the smallest part of the program that still shows the problem.';
+  else if (/string|text|list|array|table/.test(question)) answer = 'First identify the data you have and the result you want. For text, check the exact characters; for a list or table, check the item positions and whether counting starts at zero or one.';
+  else answer = `Let's break it down. ${coach.name} suggests writing down the input, the output you expect, and the smallest step between them. Try that step with one example, run it, and build from there.`;
+  $('#coach-answer').textContent = answer;
+});
+
+async function loadDevConsole() {
+  const panel = $('#dev-player-list');
+  if (!panel || state.user?.role !== 'dev') return;
+  panel.innerHTML = '<p class="muted">Loading player records…</p>';
+  try {
+    const { data, error } = await supabaseClient.functions.invoke('codecraft-moderation', { body: { action: 'list' } });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    const users = data.users || [];
+    $('#dev-console-note').textContent = data.canManageDev
+      ? 'Owner controls: assign or remove DEV badges. All DEV users can ban and unban players.'
+      : 'DEV controls: ban or unban players. Only the protected owner can assign or remove DEV badges.';
+    panel.innerHTML = users.map(user => {
+      const isSelf = user.id === state.user.id;
+      const protectedOwner = Boolean(user.is_owner);
+      const banned = Boolean(user.banned_at);
+      const role = user.role === 'dev' ? '<span class="dev-badge">DEV</span>' : '<span class="player-role">PLAYER</span>';
+      const flags = Number(user.cheat_flags || 0);
+      const canAssign = Boolean(data.canManageDev) && !isSelf && !protectedOwner;
+      const badgeAction = canAssign
+        ? (user.role === 'dev' ? `<button class="button button-soft button-small" data-mod-action="remove_dev" data-username="${escapeHtml(user.username)}">Remove DEV</button>` : `<button class="button button-soft button-small" data-mod-action="grant_dev" data-username="${escapeHtml(user.username)}">Give DEV</button>`)
+        : '';
+      const banAction = !isSelf
+        ? (banned ? `<button class="button button-outline button-small" data-mod-action="unban" data-username="${escapeHtml(user.username)}">Unban</button>` : `<button class="button button-danger button-small" data-mod-action="ban" data-username="${escapeHtml(user.username)}">Ban</button>`)
+        : '<span class="muted">Your account</span>';
+      return `<article class="moderation-row"><div class="moderation-player"><b>${escapeHtml(user.display_name || user.username)}</b><small>@${escapeHtml(user.username)} ${role}</small></div><div class="moderation-meta"><span class="flag-count ${flags ? 'flagged' : ''}">⚑ ${flags} flags</span><span class="${banned ? 'status-banned' : 'status-active'}">${banned ? 'BANNED' : 'ACTIVE'}</span></div><div class="moderation-actions">${badgeAction}${banAction}</div>${banned && user.ban_reason ? `<small class="moderation-reason">Reason: ${escapeHtml(user.ban_reason)}</small>` : ''}</article>`;
+    }).join('') || '<p class="muted">No players found.</p>';
+  } catch (error) {
+    panel.innerHTML = `<p class="auth-message">${escapeHtml(error.message || 'Could not load DEV controls.')}</p>`;
+  }
+}
+$('#refresh-dev-list')?.addEventListener('click', loadDevConsole);
+$('#dev-player-list')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-mod-action]');
+  if (!button || button.disabled) return;
+  const action = button.dataset.modAction;
+  const username = button.dataset.username;
+  let reason = '';
+  if (action === 'ban') {
+    reason = window.prompt(`Reason for banning @${username}:`, 'Rule violation');
+    if (reason === null) return;
+    reason = reason.trim();
+    if (!reason) { showToast('Enter a reason before banning a player.'); return; }
+  }
+  const label = { grant_dev: 'Give DEV badge', remove_dev: 'Remove DEV badge', ban: 'Ban player', unban: 'Unban player' }[action];
+  if (!window.confirm(`${label}: @${username}?`)) return;
+  button.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.functions.invoke('codecraft-moderation', { body: { action, username, reason } });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    showToast(`${label} completed for @${username}.`);
+    await loadDevConsole();
+  } catch (error) {
+    showToast(error.message || 'Moderation action failed.');
+    button.disabled = false;
+  }
+});
+
+const helpItems = $('#help-items') ? [...$('#help-items').querySelectorAll('.help-item')] : [];
+function bindHelpSearch() {
+  const input = $('#help-search');
+  if (!input || input.dataset.bound) return;
+  input.dataset.bound = 'true';
+  input.addEventListener('input', () => {
+    const query = input.value.trim().toLowerCase();
+    let visible = 0;
+    helpItems.forEach(item => {
+      const show = !query || item.textContent.toLowerCase().includes(query);
+      item.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    $('#help-empty').classList.toggle('hidden', visible > 0);
+  });
+}
+
+async function loadSettings() {
+  try {
+    const result = await api('/api/settings');
+    state.settings = result.settings;
+    $('#settings-display-name').value = result.displayName || state.user.username;
+    $('#settings-language').value = result.settings.preferredLanguage || 'Python';
+    $('#settings-sound').checked = result.settings.soundEffects !== false;
+    $('#settings-compact').checked = Boolean(result.settings.compactLayout);
+    $('#settings-tips').checked = result.settings.showTips !== false;
+    document.body.classList.toggle('compact-layout', Boolean(result.settings.compactLayout));
+  } catch (error) { $('#settings-message').textContent = error.message; }
+}
+$('#save-settings')?.addEventListener('click', async () => {
+  const settings = {
+    displayName: $('#settings-display-name').value.trim(),
+    preferredLanguage: $('#settings-language').value,
+    soundEffects: $('#settings-sound').checked,
+    compactLayout: $('#settings-compact').checked,
+    showTips: $('#settings-tips').checked
+  };
+  $('#settings-message').textContent = 'Saving…';
+  try {
+    const result = await api('/api/settings', { method: 'PATCH', body: JSON.stringify(settings) });
+    state.user = result.user;
+    syncHeader();
+    document.body.classList.toggle('compact-layout', settings.compactLayout);
+    $('#settings-message').textContent = 'Your preferences have been saved.';
+    showToast('Settings saved.');
+  } catch (error) { $('#settings-message').textContent = error.message; }
+});
+
+$('#random-challenge-button')?.addEventListener('click', () => loadRandomPractice(state.lang));
+
+// Navigation and auth handlers.
+$$('[data-nav]').forEach(button => button.addEventListener('click', () => setView(button.dataset.nav)));
+$$('[data-action]').forEach(button => button.addEventListener('click', () => {
+  const action = button.dataset.action;
+  if (action === 'start-learning') openAuth('login', () => setView('learn'));
+  if (action === 'start-practice') openAuth('login', () => setView('play'));
+  if (action === 'open-python' || action === 'open-lua' || action === 'open-block') gatedAction(() => { state.lang = action === 'open-python' ? 'python' : action === 'open-lua' ? 'lua' : 'block'; setView('play'); });
+}));
+$('#login-open').addEventListener('click', () => openAuth('login'));
+$('#get-started').addEventListener('click', () => state.user ? setView('dashboard') : openAuth('login'));
+$('#signup-open').addEventListener('click', () => openAuth('register'));
+$('#cta-signup').addEventListener('click', () => state.user ? setView('dashboard') : openAuth('register'));
+// Authentication is a dedicated full-screen page; it cannot be dismissed by tapping outside.
+$$('[data-auth-mode]').forEach(button => button.addEventListener('click', () => { state.authMode = button.dataset.authMode; renderAuthMode(); $('#auth-message').textContent = ''; }));
+let lastSignupEmail = '';
+async function usernameSignIn(username, password) {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/codecraft-username-login`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Username and password do not match.');
+  const { error } = await supabaseClient.auth.setSession(data.session);
+  if (error) throw error;
+}
+
+$('#auth-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!supabaseClient) { $('#auth-message').textContent = 'The account service could not load. Please refresh the page.'; return; }
+  const register = state.authMode === 'register';
+  const username = $('#auth-username').value.trim().normalize('NFC');
+  const email = $('#auth-email').value.trim().toLowerCase();
+  const password = $('#auth-password').value;
+  const submit = $('#auth-submit');
+  submit.disabled = true;
+  submit.textContent = 'Please wait…';
+  $('#auth-message').textContent = '';
+  $('#resend-confirmation').classList.add('hidden');
+  try {
+    if (register) {
+      if (!/^[\p{L}\p{N}_]+$/u.test(username) || [...username].length < 3 || [...username].length > 20) {
+        throw new Error('Username must be 3–20 letters or numbers, with underscores allowed.');
+      }
+      if (password.length < 8 || password.length > 72) throw new Error('Password must be between 8 and 72 characters.');
+      if (!email) throw new Error('Enter a valid email address.');
+      lastSignupEmail = email;
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username: username.toLowerCase(), display_name: username },
+          emailRedirectTo: window.CODECRAFT_CONFIG?.emailRedirectUrl || `${window.location.origin}/`
+        }
+      });
+      if (error) throw error;
+      if (data.session) {
+        state.session = data.session;
+        await refreshMe();
+        closeAuth();
+        connectSocket();
+        showToast('Account created. Welcome to Codecraft Arena!');
+        if (state.afterAuth) { const action = state.afterAuth; state.afterAuth = null; action(); }
+        else setView('dashboard');
+      } else {
+        $('#auth-message').textContent = 'Account created. Check your email and confirm your address before signing in.';
+        $('#resend-confirmation').classList.remove('hidden');
+      }
+    } else {
+      const login = $('#auth-login').value.trim();
+      if (!login || !password) throw new Error('Enter your username or email and password.');
+      if (login.includes('@')) {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email: login.toLowerCase(), password });
+        if (error) throw error;
+        state.session = data.session;
+      } else {
+        await usernameSignIn(login, password);
+      }
+      await refreshMe();
+      if (!state.user) throw new Error('Your profile could not be loaded. Contact support.');
+      closeAuth();
+      connectSocket();
+      showToast('Signed in successfully.');
+      if (state.afterAuth) { const action = state.afterAuth; state.afterAuth = null; action(); }
+      else setView('dashboard');
+    }
+  } catch (error) {
+    $('#auth-message').textContent = error.message || 'Could not complete that request.';
+  } finally {
+    submit.disabled = false;
+    renderAuthMode();
+  }
+});
+
+$('#resend-confirmation').addEventListener('click', async () => {
+  if (!lastSignupEmail) return;
+  const { error } = await supabaseClient.auth.resend({ type: 'signup', email: lastSignupEmail, options: { emailRedirectTo: window.CODECRAFT_CONFIG?.emailRedirectUrl || `${window.location.origin}/` } });
+  $('#auth-message').textContent = error ? error.message : 'A new confirmation email has been sent.';
+});
+
+$('#forgot-password').addEventListener('click', async () => {
+  const email = $('#auth-login').value.trim().toLowerCase();
+  if (!email.includes('@')) { $('#auth-message').textContent = 'Enter the email address on your account first.'; return; }
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.CODECRAFT_CONFIG?.emailRedirectUrl || `${window.location.origin}/` });
+  $('#auth-message').textContent = error ? error.message : 'Password reset instructions have been sent to your email.';
+});
+
+$('#reset-password-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const password = $('#new-password').value;
+  const confirm = $('#confirm-new-password').value;
+  if (password.length < 8 || password.length > 72) { $('#reset-password-message').textContent = 'Password must be between 8 and 72 characters.'; return; }
+  if (password !== confirm) { $('#reset-password-message').textContent = 'The passwords do not match.'; return; }
+  const { error } = await supabaseClient.auth.updateUser({ password });
+  $('#reset-password-message').textContent = error ? error.message : 'Your password has been updated. You can now sign in.';
+  if (!error) setTimeout(() => $('#reset-password-panel').classList.add('hidden'), 1400);
+});
+
+$('#logout-button').addEventListener('click', async () => {
+  try { if (state.socket) state.socket.disconnect(); await supabaseClient.auth.signOut(); } catch (error) { showToast(error.message); }
+  state.user = null; state.session = null; state.socket = null; state.fightMatch = null; resetFightLobby(); syncHeader(); setView('home'); showToast('You have signed out.');
+});
+$('#mobile-menu').addEventListener('click', () => $('.main-nav').classList.toggle('open'));
+$$('[data-lesson]').forEach(button => button.addEventListener('click', () => renderLesson(Number(button.dataset.lesson))));
+$$('[data-lang]').forEach(button => button.addEventListener('click', () => loadPractice(button.dataset.lang)));
+$$('[data-fight-lang]').forEach(button => button.addEventListener('click', () => {
+  state.fightLang = button.dataset.fightLang;
+  $$('[data-fight-lang]').forEach(item => item.classList.toggle('active', item === button));
+}));
+$('#find-opponent').addEventListener('click', async () => {
+  const button = $('#find-opponent');
+  const note = $('#queue-note');
+  button.disabled = true;
+  button.textContent = 'Connecting…';
+  try {
+    await connectSocket();
+    const socket = state.socket;
+    if (!socket) throw new Error('Could not create an arena connection.');
+    const joinQueue = () => {
+      if (state.socket !== socket) return;
+      button.disabled = true;
+      button.textContent = 'Finding an opponent…';
+      note.textContent = `Searching for a ${state.fightLang.toUpperCase()} opponent…`;
+      socket.emit('fight:join', { lang: state.fightLang });
+    };
+    if (socket.connected) joinQueue();
+    else {
+      button.textContent = 'Waiting for connection…';
+      const timeout = setTimeout(() => {
+        if (!socket.connected) {
+          button.disabled = false;
+          button.textContent = 'Find an opponent →';
+          note.textContent = 'Could not connect. Check your connection and try again.';
+        }
+      }, 10000);
+      socket.once('connect', () => { clearTimeout(timeout); joinQueue(); });
+      socket.once('connect_error', error => {
+        clearTimeout(timeout);
+        button.disabled = false;
+        button.textContent = 'Find an opponent →';
+        note.textContent = error?.message || 'Could not connect. Please try again.';
+      });
+    }
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = 'Find an opponent →';
+    note.textContent = error.message || 'Could not connect. Please try again.';
+    showToast(note.textContent);
+  }
+});
+
+async function init() {
+  if (!supabaseClient) {
+    $('#auth-message').textContent = 'Supabase client failed to load. Check the network connection and reload.';
+    syncHeader();
+    setView('home');
+    return;
+  }
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    state.session = session;
+    if (session) {
+      const { user } = await api('/api/me');
+      state.user = user;
+    }
+  } catch (error) {
+    console.error('Initial account check failed:', error);
+    state.user = null;
+    state.session = null;
+  }
+  syncHeader();
+  if (state.user) { connectSocket(); setView('dashboard'); }
+  else { setView('home'); }
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    state.session = session;
+    if (event === 'TOKEN_REFRESHED' && state.socket) {
+      state.socket.disconnect();
+      state.socket = null;
+      setTimeout(() => connectSocket(), 0);
+    }
+    if (event === 'PASSWORD_RECOVERY') $('#reset-password-panel').classList.remove('hidden');
+    if (event === 'SIGNED_OUT') {
+      state.user = null;
+      state.socket?.disconnect();
+      state.socket = null;
+      syncHeader();
+      if (state.view !== 'home') setView('home');
+    }
+  });
+}
+init();

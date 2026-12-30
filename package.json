@@ -1,0 +1,21 @@
+{
+  "name": "codecraft-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Codecraft Arena learning and competitive coding platform with Python, Lua, block puzzles and live 1v1 battles.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "socket.io": "^4.8.1"
+  }
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0C1321" />
+  <meta name="description" content="Learn Python, Lua, and block coding. Practice puzzles, track progress, and challenge players in Codecraft Arena." />
+  <title>Codecraft Arena — Learn. Build. Fight.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Ubuntu:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Codecraft Arena home" data-nav="home">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>Codecraft <span class="brand-dot">Arena</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-link active" data-nav="home">Home</button>
+      <button class="nav-link gated hidden" id="dashboard-nav" data-nav="dashboard">Dashboard</button>
+      <button class="nav-link gated" data-nav="learn">Learn</button>
+      <button class="nav-link gated" data-nav="puzzles">Random Puzzles</button>
+      <button class="nav-link gated" data-nav="play">Practice</button>
+      <button class="nav-link gated" data-nav="coaches">Coaches</button>
+      <button class="nav-link gated" data-nav="fight">1v1 Arena</button>
+      <button class="nav-link gated" data-nav="help">Help</button>
+      <button class="nav-link gated" data-nav="settings">Settings</button>
+      <button class="nav-link gated hidden" id="dev-nav" data-nav="dev">DEV Console</button>
+    </nav>
+    <div class="header-actions">
+      <div id="user-pill" class="user-pill hidden"><span class="user-avatar">✦</span><span id="header-username"></span><span id="header-dev-badge" class="dev-badge hidden">DEV</span><span class="rating-mini">ELO <b id="header-rating">200</b></span></div>
+      <button id="login-open" class="button button-ghost">Sign In</button>
+      <button id="signup-open" class="button button-primary button-small">Sign Up <span>↗</span></button>
+      <button id="logout-button" class="button button-ghost hidden">Sign Out</button>
+      <button class="mobile-menu" id="mobile-menu" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home-view" class="view active">
+      <div class="hero section-wrap">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-pulse"></span> LEARN • BUILD • COMPETE</div>
+          <h1>Your next move<br /><span class="gradient-text">starts with code.</span></h1>
+          <p class="hero-lead">Learn to code, solve hands-on challenges, and sharpen your skills. Start as a beginner, build real confidence, and challenge other players in the arena.</p>
+          <div class="hero-actions">
+            <button class="button button-primary button-large" id="get-started">Get Started <span>↗</span></button>
+            <a class="button button-outline button-large" href="#features">Explore Features <span>↓</span></a>
+          </div>
+          <div class="hero-proof"><div class="proof-avatars"><i>👾</i><i>🧑‍💻</i><i>🚀</i></div><span>Learn at your pace · Build real skills</span></div>
+        </div>
+        <div class="hero-art" aria-label="Code editor preview">
+          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+          <div class="code-window glass-card">
+            <div class="window-top"><div class="window-dots"><i></i><i></i><i></i></div><span>hello_world.py</span><span class="window-status">● RUN</span></div>
+            <div class="code-lines"><div><em>01</em><span class="code-purple">name</span> <b>=</b> <span class="code-green">"Codecraft"</span></div><div><em>02</em></div><div><em>03</em><span class="code-blue">print</span><b>(</b><span class="code-green">f"Hello, {name}!"</span><b>)</b></div><div class="code-output"><em>↳</em> Hello, Codecraft!</div></div>
+            <div class="window-footer"><span><i class="status-dot"></i> Run successful</span><span>Python 3</span></div>
+          </div>
+          <div class="float-card float-python"><span class="lang-icon python-icon">Py</span><div><b>Python</b><small>Start here</small></div></div>
+          <div class="float-card float-block"><span class="block-mini">▦</span><div><b>Block</b><small>Drag and drop</small></div></div>
+          <div class="hero-spark spark-one">✳</div><div class="hero-spark spark-two">✦</div>
+        </div>
+      </div>
+
+      <section class="section-wrap intro-strip">
+        <div><span class="mini-label">YOUR CODING SPACE</span><h2>Learn by doing.</h2><p>Go beyond reading. Write code, run it, and see what happens.</p></div>
+        <div class="strip-stats"><div><b>03</b><span>Coding modes</span></div><div><b>30</b><span>Starter challenges</span></div><div><b>1v1</b><span>Live challenges</span></div></div>
+      </section>
+
+      <section class="section-wrap learn-section" id="features">
+        <div class="section-heading"><div><span class="mini-label">CHOOSE YOUR PATH</span><h2>Choose your coding path.</h2><p>Start with the language that fits you, then level up one challenge at a time.</p></div><span class="section-index">01 / 03</span></div>
+        <div class="language-grid">
+          <article class="language-card python-card"><div class="card-top"><span class="lang-icon python-icon">Py</span><span class="tag">Beginner friendly</span></div><h3>Python</h3><p>A friendly first language for problem-solving, automation, data, and AI.</p><div class="syntax-line"><span class="syntax-key">print</span>(<span class="syntax-string">"Hello!"</span>)</div><button class="text-link" data-action="open-python">Explore Python <span>→</span></button></article>
+          <article class="language-card lua-card"><div class="card-top"><span class="lang-icon lua-icon">Lu</span><span class="tag tag-cyan">Game friendly</span></div><h3>Lua</h3><p>A lightweight language for learning logic and building game scripts.</p><div class="syntax-line"><span class="syntax-key">print</span>(<span class="syntax-string">"Hello!"</span>)</div><button class="text-link" data-action="open-lua">Explore Lua <span>→</span></button></article>
+          <article class="language-card block-card"><div class="card-top"><span class="lang-icon block-icon">▦</span><span class="tag tag-orange">Visual learning</span></div><h3>Block Coding</h3><p>Snap visual blocks together and learn programming logic without syntax stress.</p><div class="block-preview"><i>Start</i><i>Move 10 steps</i><i>↻</i></div><button class="text-link" data-action="open-block">Explore Blocks <span>→</span></button></article>
+        </div>
+      </section>
+
+      <section class="dark-band">
+        <div class="section-wrap dark-band-inner"><div><span class="mini-label">LEVEL UP TOGETHER</span><h2>Practice solo.<br /><span class="gradient-text">Compete together.</span></h2><p>Challenge another player with the same coding puzzle. Solve it first, score a point, and race to six.</p><button class="button button-primary" data-nav="fight">Explore the Arena <span>↗</span></button></div><div class="duel-visual"><div class="duel-user"><div class="duel-avatar avatar-a">👾</div><b>PLAYER 01</b><span>200 ELO</span></div><div class="vs-mark">VS</div><div class="duel-user"><div class="duel-avatar avatar-b">🤖</div><b>PLAYER 02</b><span>200 ELO</span></div><div class="duel-score"><span>FIRST TO</span><strong>6</strong><span>POINTS</span></div></div></div>
+      </section>
+
+      <section class="section-wrap how-section"><div class="section-heading"><div><span class="mini-label">HOW IT WORKS</span><h2>Three steps to your first win.</h2><p>Start with the basics and build confidence at your own pace.</p></div><span class="section-index">02 / 03</span></div><div class="steps-grid"><article><span class="step-number">01</span><div class="step-icon">♧</div><h3>Create an account</h3><p>Save your progress, track your rating, and unlock the arena.</p></article><article><span class="step-number">02</span><div class="step-icon">⌘</div><h3>Learn and practice</h3><p>Follow lessons, write code, run it, and solve challenges.</p></article><article><span class="step-number">03</span><div class="step-icon">⚡</div><h3>Challenge and grow</h3><p>Match with other players, earn wins, and raise your ELO.</p></article></div></section>
+
+      <section class="section-wrap home-cta"><div class="cta-card"><div><span class="mini-label">READY WHEN YOU ARE</span><h2>Your first line<br />starts here.</h2><p>Create your free account and step into Codecraft Arena.</p></div><button class="button button-primary button-large" id="cta-signup">Get Started <span>↗</span></button><div class="cta-decoration">{ }</div></div></section>
+    </section>
+
+    <section id="dashboard-view" class="view app-view">
+      <div class="section-wrap page-heading"><div><span class="mini-label">YOUR ARENA</span><h1>Welcome back, <span id="dashboard-username">coder</span>.</h1><p>Your next challenge is waiting. Pick a mode and keep your streak going.</p></div><div class="rating-card"><span>YOUR ELO RATING</span><strong id="dashboard-rating">200</strong><small>Starting rating</small></div></div>
+      <div class="section-wrap dashboard-grid">
+        <button class="dashboard-card" data-nav="play"><span class="dashboard-icon">⌘</span><b>Practice Lab</b><small>Write Python, Lua, or build with blocks.</small><span class="dashboard-link">Open practice →</span></button>
+        <button class="dashboard-card" data-nav="learn"><span class="dashboard-icon">◇</span><b>Learn to Code</b><small>Build strong foundations with guided lessons.</small><span class="dashboard-link">Continue learning →</span></button>
+        <button class="dashboard-card" data-nav="fight"><span class="dashboard-icon">⚔</span><b>1v1 Fight Arena</b><small>Find an opponent and race to six points.</small><span class="dashboard-link">Find a match →</span></button>
+      </div>
+      <div class="section-wrap dashboard-note"><span class="mini-label">KEEP IMPROVING</span><h2>Small steps. Stronger skills.</h2><p>Complete a lesson, solve a puzzle, and come back tomorrow to keep building momentum.</p></div>
+    </section>
+
+    <section id="learn-view" class="view app-view">
+      <div class="section-wrap page-heading"><div><span class="mini-label">LEARNING PATH</span><h1>Learn step by step.</h1><p>Build strong foundations with five guided lessons.</p></div><div class="page-heading-mark">01</div></div>
+      <div class="section-wrap learn-layout"><aside class="learn-sidebar"><span class="sidebar-label">COURSE</span><button class="lesson-nav active" data-lesson="0"><span>01</span> What is programming?</button><button class="lesson-nav" data-lesson="1"><span>02</span> Commands and sequence</button><button class="lesson-nav" data-lesson="2"><span>03</span> Variables and data</button><button class="lesson-nav" data-lesson="3"><span>04</span> Conditions</button><button class="lesson-nav" data-lesson="4"><span>05</span> Loops</button><div class="lesson-progress"><span class="sidebar-label">COMPLETED</span><b id="lesson-progress-count">0 / 5</b></div></aside><article class="lesson-content" id="lesson-content"></article></div>
+    </section>
+
+    <section id="play-view" class="view app-view">
+      <div class="section-wrap page-heading"><div><span class="mini-label">PRACTICE LAB</span><h1>Write code. Solve problems.</h1><p>Choose a language, run your solution, and unlock the next challenge.</p></div><div class="page-heading-mark">02</div></div>
+      <div class="section-wrap practice-layout">
+        <aside class="practice-sidebar"><span class="sidebar-label">MODES</span><button id="random-challenge-button" class="button button-outline button-small random-challenge-button">Pick a random challenge ↗</button><button class="mode-button active" data-lang="python"><span class="lang-icon python-icon">Py</span><span><b>Python</b><small>Code editor</small></span></button><button class="mode-button" data-lang="lua"><span class="lang-icon lua-icon">Lu</span><span><b>Lua</b><small>Code editor</small></span></button><button class="mode-button" data-lang="block"><span class="lang-icon block-icon">▦</span><span><b>Block</b><small>Visual blocks</small></span></button><div class="progress-card"><span class="sidebar-label">PROGRESS</span><div class="progress-number"><b id="progress-count">0/10</b><span>solved</span></div><div class="progress-track"><i id="progress-fill"></i></div><small id="progress-caption">Start practicing to track progress</small></div></aside>
+        <div class="challenge-column"><div class="challenge-card" id="challenge-card"><div class="loading-state">Loading challenge…</div></div><div class="workspace-card" id="workspace-card"></div></div>
+      </div>
+    </section>
+
+    <section id="coaches-view" class="view app-view">
+      <div class="section-wrap page-heading"><div><span class="mini-label">CODING COACHES</span><h1>Find your way through it.</h1><p>Choose one of 12 topic-focused coaches for a practical hint and a next step.</p></div><div class="page-heading-mark">12</div></div>
+      <div class="section-wrap coach-layout"><div class="coach-grid" id="coach-grid"></div><article class="coach-chat-card"><div class="coach-chat-header"><div class="coach-avatar" id="coach-avatar">S</div><div><b id="coach-name">ไซนับ</b><small id="coach-specialty">All coding tracks</small></div></div><p id="coach-welcome">Tell your coach what you are working on.</p><label class="sidebar-label" for="coach-question">YOUR QUESTION</label><textarea id="coach-question" rows="4" maxlength="1000" placeholder="Example: I don't understand how a for loop works…"></textarea><button id="ask-coach" class="button button-primary">Get a coaching hint →</button><div id="coach-answer" class="coach-answer" aria-live="polite">Your coach's guidance will appear here.</div><small class="muted">These are built-in learning hints, not a live AI chatbot.</small></article></div>
+    </section>
+
+    <section id="help-view" class="view app-view">
+      <div class="section-wrap page-heading"><div><span class="mini-label">HELP CENTER</span><h1>Need a hand?</h1><p>Search answers about accounts, coding practice, lessons, and matches.</p></div><div class="page-heading-mark">?</div></div>
+      <div class="section-wrap help-panel"><input id="help-search" type="search" placeholder="Search help topics…" aria-label="Search help topics"/><div id="help-items" class="help-items">
+        <details class="help-item"><summary>How do I create an account?</summary><p>Choose Sign Up, enter a username, email address, and password. Confirm your email before signing in.</p></details>
+        <details class="help-item"><summary>Why can't I sign in yet?</summary><p>New accounts must confirm the email address first. Check your inbox and spam folder, then try signing in again.</p></details>
+        <details class="help-item"><summary>How do I run Python or Lua?</summary><p>Open Practice, choose a language, write your code, then select Run. Select Check answer after your program produces the expected output.</p></details>
+        <details class="help-item"><summary>Why is Python taking a while to start?</summary><p>The first Python run downloads the Pyodide runtime in your browser. Later runs should start faster.</p></details>
+        <details class="help-item"><summary>How does a 1v1 match work?</summary><p>Both players receive the same challenge. The first correct answer earns a point. The first player to six points wins; a winner earns eight ELO.</p></details>
+        <details class="help-item"><summary>Why can't I find an opponent?</summary><p>Another player must be online in the same coding mode. Keep the match page open while searching.</p></details>
+        <details class="help-item"><summary>Where is my progress saved?</summary><p>Your lesson and puzzle progress is saved to your player profile on the Codecraft Arena server.</p></details>
+        <details class="help-item"><summary>How do I change my preferences?</summary><p>Open Settings, update your display name or preferences, and choose Save changes.</p></details>
+      </div><p id="help-empty" class="muted hidden">No help articles match that search.</p></div>
+    </section>
+
+    <section id="settings-view" class="view app-view">
+      <div class="section-wrap page-heading"><div><span class="mini-label">PLAYER PREFERENCES</span><h1>Make the arena yours.</h1><p>Update your profile and practice preferences.</p></div><div class="page-heading-mark">⚙</div></div>
+      <div class="section-wrap settings-card"><div class="field-group"><label for="settings-display-name">Display name</label><input id="settings-display-name" maxlength="32" placeholder="Your display name"/></div><div class="field-group"><label for="settings-language">Preferred coding language</label><select id="settings-language"><option>Python</option><option>Lua</option><option>Block coding</option></select></div><div class="settings-toggles"><label class="settings-toggle"><span><b>Sound effects</b><small>Interface sounds and match alerts</small></span><input id="settings-sound" type="checkbox" checked/></label><label class="settings-toggle"><span><b>Compact layout</b><small>Use tighter spacing in the app</small></span><input id="settings-compact" type="checkbox"/></label><label class="settings-toggle"><span><b>Helpful tips</b><small>Show hints in lessons and puzzles</small></span><input id="settings-tips" type="checkbox" checked/></label></div><button id="save-settings" class="button button-primary">Save changes →</button><p id="settings-message" class="auth-message" aria-live="polite"></p></div>
+    </section>
+
+    <section id="dev-view" class="view app-view">
+      <div class="section-wrap page-heading"><div><span class="mini-label">RESTRICTED TO STAFF</span><h1>DEV <span class="gradient-text">Console</span></h1><p>Manage player access, badges, bans, and anti-cheat review flags.</p></div><div class="page-heading-mark">⚑</div></div>
+      <div class="section-wrap dev-console-card"><div class="dev-console-head"><div><h2>Player moderation</h2><p id="dev-console-note" class="muted">Loading permissions…</p></div><button class="button button-outline button-small" id="refresh-dev-list" type="button">Refresh list ↻</button></div><div id="dev-player-list" class="dev-player-list"><p class="muted">Loading player records…</p></div><p class="muted dev-safety-note">DEV is a separate permission badge, not part of a username. Your own badge cannot be removed, and the protected owner cannot be banned.</p></div>
+    </section>
+
+    <section id="fight-view" class="view app-view">
+      <div class="section-wrap page-heading fight-heading"><div><span class="mini-label">LIVE 1V1 BATTLE</span><h1>Fight <span class="gradient-text">Arena</span></h1><p>Match in real time. Solve first to score. First to six points wins.</p></div><div class="rating-card"><span>YOUR ELO RATING</span><strong id="fight-rating">200</strong><small>Start at 200 · Win +8</small></div></div>
+      <div class="section-wrap fight-layout"><div class="fight-main"><div id="fight-lobby" class="fight-lobby"><div class="lobby-symbol">⚔</div><h2>Ready to compete?</h2><p>Choose a coding mode and find another player who is ready to solve the same challenge.</p><div class="fight-mode-select"><button class="fight-mode active" data-fight-lang="python"><span class="lang-icon python-icon">Py</span> Python</button><button class="fight-mode" data-fight-lang="lua"><span class="lang-icon lua-icon">Lu</span> Lua</button><button class="fight-mode" data-fight-lang="block"><span class="lang-icon block-icon">▦</span> Block</button></div><button id="find-opponent" class="button button-primary button-large">Find an opponent <span>→</span></button><div class="queue-note" id="queue-note">The match starts when another player joins the queue</div></div><div id="fight-match" class="fight-match hidden"></div></div><aside class="fight-side"><div class="rules-card"><span class="mini-label">BATTLE RULES</span><h3>How it works</h3><div class="rule-row"><b>01</b><span>Both players receive the same challenge.</span></div><div class="rule-row"><b>02</b><span>The first correct answer earns one point.</span></div><div class="rule-row"><b>03</b><span>First player to six points wins.</span></div><div class="rule-row"><b>04</b><span>The winner earns 8 ELO.</span></div><div class="rule-row"><b>05</b><span>ELO cannot fall below 100.</span></div><div class="rating-note">Every account starts at <b>200 ELO</b></div></div><div class="leaderboard-card"><span class="mini-label">TOP PLAYERS</span><h3>Leaderboard</h3><div id="leaderboard-list"><p class="muted">Loading leaderboard…</p></div></div></aside></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="section-wrap footer-inner"><a class="brand" href="#home" data-nav="home"><span class="brand-mark"><span></span><span></span><span></span></span><span>Codecraft <span class="brand-dot">Arena</span></span></a><span>Learn · Build · Compete</span><span>© 2026 Codecraft Arena</span></div></footer>
+
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title"><div class="auth-modal"><div class="auth-brand"><span class="brand-mark"><span></span><span></span><span></span></span> Codecraft <span class="brand-dot">Arena</span></div><span class="mini-label" id="auth-eyebrow">WELCOME TO THE ARENA</span><h2 id="auth-title">Welcome to Codecraft Arena</h2><p id="auth-subtitle">Sign in to continue your coding journey.</p><div class="auth-switch"><button class="active" data-auth-mode="login">Sign In</button><button data-auth-mode="register">Sign Up</button></div><form id="auth-form"><div class="field-group hidden" id="username-field"><label for="auth-username">Username</label><input id="auth-username" name="username" autocomplete="username" minlength="3" maxlength="20" placeholder="Choose a username" /></div><div class="field-group" id="login-field"><label for="auth-login">Username or email</label><input id="auth-login" name="login" autocomplete="username" placeholder="Enter your username or email" /></div><div class="field-group hidden" id="email-field"><label for="auth-email">Email</label><input id="auth-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" /></div><div class="field-group"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters" /></div><button class="button button-primary auth-submit" type="submit" id="auth-submit">Sign In <span>→</span></button><button type="button" class="text-link auth-utility" id="forgot-password">Forgot password?</button><button type="button" class="text-link auth-utility hidden" id="resend-confirmation">Resend confirmation email</button><p class="auth-message" id="auth-message" aria-live="polite"></p></form><small class="auth-terms">Your account is secured by Supabase. Confirm your email before signing in.</small></div></div>
+  <div id="reset-password-panel" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-password-title"><div class="auth-modal"><span class="mini-label">ACCOUNT RECOVERY</span><h2 id="reset-password-title">Choose a new password</h2><p>Enter a new password for your Codecraft Arena account.</p><form id="reset-password-form"><div class="field-group"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required/></div><div class="field-group"><label for="confirm-new-password">Confirm new password</label><input id="confirm-new-password" type="password" minlength="8" autocomplete="new-password" required/></div><button class="button button-primary auth-submit" type="submit">Update password →</button><p id="reset-password-message" class="auth-message" aria-live="polite"></p></form></div></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script>
+    window.CODECRAFT_CONFIG = {
+      supabaseUrl: 'https://sivblpvlnphgurkoqecs.supabase.co',
+      supabaseAnonKey: 'sb_publishable_3wZkANtNhoqOP0-XD9mSmw_yCyce4jE',
+      emailRedirectUrl: window.location.origin + '/'
+    };
+  </script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
