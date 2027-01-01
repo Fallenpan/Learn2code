@@ -27,7 +27,7 @@
     "Both players receive the same challenge.":"ผู้เล่นทั้งสองได้รับโจทย์เดียวกัน","The first correct answer earns one point.":"ผู้ที่ตอบถูกก่อนจะได้หนึ่งคะแนน","First player to six points wins.":"ผู้ที่ได้หกคะแนนก่อนเป็นผู้ชนะ","The winner earns 8 ELO.":"ผู้ชนะได้รับ 8 คะแนน ELO","ELO cannot fall below 100.":"คะแนน ELO จะไม่ต่ำกว่า 100","Every account starts at ":"ทุกบัญชีเริ่มต้นที่ "
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([en,th])=>[th,en]));
-  const dict = { en: reverse, th: translations };
+  const dict = { en: Object.fromEntries(Object.entries(reverse).map(([k,v])=>[k.trim(),v])), th: Object.fromEntries(Object.entries(translations).map(([k,v])=>[k.trim(),v])) };
   let language = (() => { try { return localStorage.getItem('codecraft-language') || (navigator.language?.toLowerCase().startsWith('th') ? 'th' : 'en'); } catch { return 'en'; } })();
   const original = new WeakMap();
   function translate(root = document) {
@@ -67,6 +67,9 @@
   function mount() {
     const actions = document.querySelector('.header-actions');
     if (!actions || document.getElementById('codecraft-language')) return;
+    const style = document.createElement('style');
+    style.textContent = '.language-switch-wrap{display:inline-flex;align-items:center;margin-right:8px}.language-switch{appearance:none;cursor:pointer;border:1px solid #465264;border-radius:8px;background:#19202E;color:#DCE2F6;padding:8px 10px;font:600 11px Ubuntu,sans-serif;outline:none}.language-switch:focus{border-color:#6CD3F7;box-shadow:0 0 0 2px #6CD3F733}@media(max-width:700px){.language-switch-wrap{margin-right:2px}.language-switch{padding:7px 8px;font-size:10px}}';
+    document.head.append(style);
     const wrap = document.createElement('label');
     wrap.className = 'language-switch-wrap';
     wrap.setAttribute('aria-label','Website language');
