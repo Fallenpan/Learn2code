@@ -150,7 +150,161 @@ const lessons = [
   { title: 'Give instructions in order', intro: 'Imagine you are building a mini game intro. The player should see a welcome message, the rules, and then the start signal. The order matters.', section: 'Sequence matters', bullets: ['Most programs run one instruction after another.', 'Changing the order can change what the user sees.', 'Write the steps in plain language before coding.'], example: "print(\"Welcome, player!\")\nprint(\"Collect 5 stars.\")\nprint(\"Game starts now!\")", tip: 'Swap the first and last lines. Does the game intro still make sense?' },
   { title: 'Store your game data', intro: 'Your game needs to remember a player name and score. Variables let your program keep useful information and use it again later.', section: 'Three common data types', bullets: ['Strings store text, such as a player name.', 'Numbers store scores, lives, and other amounts.', 'Booleans store a yes/no value: True or False.'], example: "player = \"Mali\"\nscore = 10\nhas_key = True\nprint(player)\nprint(score)\nprint(has_key)", tip: 'If the player earns 5 more points, what line could update score?' },
   { title: 'Make choices with if and else', intro: 'A game needs to decide whether a player has enough points to unlock a door. Conditions let your code make that decision.', section: 'The if / else idea', bullets: ['if checks whether a condition is true.', 'The indented block runs when the condition is true.', 'else handles the other result.'], example: "score = 75\nif score >= 50:\n    print(\"Door unlocked!\")\nelse:\n    print(\"Find more points.\")", tip: 'Try changing the score to 49, then 50. Notice how >= includes 50?' },
-  { title: 'Repeat tasks with loops', intro: 'Your game needs to show three stars. Instead of writing the same command three times, use a loop to repeat it for you.', section: 'Meet the for loop', bullets: ['A loop repeats a block of instructions.', 'Use range() when you know how many repeats you need.', 'Check the repeat count so the loop does not run too many or too few times.'], example: "for star in range(3):\n    print(\"Star collected!\")", tip: 'What would you change in range(3) to collect five stars instead?' }, timeout);
+  { title: 'Repeat tasks with loops', intro: 'Your game needs to show three stars. Instead of writing the same command three times, use a loop to repeat it for you.', section: 'Meet the for loop', bullets: ['A loop repeats a block of instructions.', 'Use range() when you know how many repeats you need.', 'Check the repeat count so the loop does not run too many or too few times.'], example: "for star in range(3):\n    print(\"Star collected!\")", tip: 'What would you change in range(3) to collect five stars instead?' }
+];
+
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function showToast(message) {
+  const toast = $('#toast');
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.add('hidden'), 3200);
+}
+async function api(url, options = {}) {
+  if (!supabaseClient) throw new Error('The account service could not load. Refresh the page or check the Supabase client script.');
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  state.session = session;
+  const headers = { ...(options.headers || {}) };
+  if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
+  const response = await fetch(url, { ...options, credentials: 'same-origin', headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+function syncHeader() {
+  const loggedIn = Boolean(state.user);
+  $('#login-open').classList.toggle('hidden', loggedIn);
+  $('#signup-open').classList.toggle('hidden', loggedIn);
+  $('#logout-button').classList.toggle('hidden', !loggedIn);
+  $('#user-pill').classList.toggle('hidden', !loggedIn);
+  $('#dashboard-nav')?.classList.toggle('hidden', !loggedIn);
+  $('#header-dev-badge')?.classList.toggle('hidden', !loggedIn || state.user.role !== 'dev');
+  $('#dev-nav')?.classList.toggle('hidden', !loggedIn || state.user.role !== 'dev');
+  if (loggedIn) {
+    $('#header-username').textContent = state.user.displayName || state.user.username;
+    $('#header-rating').textContent = state.user.rating;
+    $('#fight-rating').textContent = state.user.rating;
+    if ($('#dashboard-rating')) $('#dashboard-rating').textContent = state.user.rating;
+    if ($('#dashboard-username')) $('#dashboard-username').textContent = state.user.displayName || state.user.username;
+  }
+}
+function openAuth(mode = 'login', after = null) {
+  state.authMode = mode;
+  state.afterAuth = after;
+  renderAuthMode();
+  $('#auth-message').textContent = '';
+  $('#auth-modal').classList.remove('hidden');
+  document.body.classList.add('auth-open');
+  setTimeout(() => $(mode === 'register' ? '#auth-username' : '#auth-login').focus(), 50);
+}
+function closeAuth() { $('#auth-modal').classList.add('hidden'); document.body.classList.remove('auth-open'); }
+function renderAuthMode() {
+  const register = state.authMode === 'register';
+  $$('.auth-switch button').forEach(button => button.classList.toggle('active', button.dataset.authMode === state.authMode));
+  $('#auth-title').textContent = register ? 'Create your account' : 'Welcome back';
+  $('#auth-subtitle').textContent = register ? 'Create an account to save your progress and enter the arena.' : 'Sign in to continue your coding journey.';
+  $('#auth-eyebrow').textContent = register ? 'CREATE YOUR ACCOUNT' : 'WELCOME TO THE ARENA';
+  $('#username-field').classList.toggle('hidden', !register);
+  $('#login-field').classList.toggle('hidden', register);
+  $('#email-field').classList.toggle('hidden', !register);
+  $('#auth-password').autocomplete = register ? 'new-password' : 'current-password';
+  $('#auth-submit').innerHTML = register ? 'Create Account <span>→</span>' : 'Sign In <span>→</span>';
+}
+function setView(view) {
+  if (view === 'dev' && state.user?.role !== 'dev') { showToast('DEV access is required.'); return; }
+  if (view !== 'home' && !state.user) {
+    openAuth('login', () => setView(view));
+    return;
+  }
+  state.view = view;
+  const elementView = view === 'puzzles' ? 'play' : view;
+  document.body.classList.toggle('app-mode', view !== 'home');
+  document.body.classList.toggle('home-mode', view === 'home');
+  $$('.view').forEach(el => el.classList.toggle('active', el.id === `${elementView}-view`));
+  $$('.nav-link').forEach(el => el.classList.toggle('active', el.dataset.nav === view));
+  $('.main-nav').classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (view === 'dashboard') { $('#dashboard-username').textContent = state.user?.displayName || state.user?.username || 'coder'; $('#dashboard-rating').textContent = state.user?.rating || 200; }
+  if (view === 'learn') renderLesson(0);
+  if (view === 'play') loadPractice(state.lang);
+  if (view === 'puzzles') loadRandomPractice(state.lang);
+  if (view === 'fight') { refreshLeaderboard(); connectSocket(); }
+  if (view === 'coaches') renderCoaches();
+  if (view === 'help') bindHelpSearch();
+  if (view === 'settings') loadSettings();
+  if (view === 'dev') loadDevConsole();
+}
+function gatedAction(action) {
+  if (!state.user) return openAuth('register', action);
+  action?.();
+}
+
+// Code executes on the learner's device in an isolated Web Worker, not on this server.
+const workerSource = `
+let pyodidePromise;
+let fengariPromise;
+async function runPython(code) {
+  if (!pyodidePromise) {
+    importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
+    pyodidePromise = loadPyodide();
+  }
+  const pyodide = await pyodidePromise;
+  let output = '';
+  pyodide.setStdout({ batched: text => { output += text + '\\n'; } });
+  pyodide.setStderr({ batched: text => { output += text + '\\n'; } });
+  try { await pyodide.runPythonAsync(code); return { ok: true, output: output.replace(/\\n$/, '') }; }
+  catch (error) { return { ok: false, error: String(error), output }; }
+}
+async function runLua(code) {
+  if (!fengariPromise) fengariPromise = import('https://esm.sh/fengari@0.1.4');
+  const f = await fengariPromise;
+  const { lua, lauxlib, lualib, to_luastring, to_jsstring } = f;
+  const L = lauxlib.luaL_newstate();
+  lualib.luaL_openlibs(L);
+  let output = '';
+  lua.lua_pushjsfunction(L, (state) => {
+    const count = lua.lua_gettop(state); const parts = [];
+    for (let i = 1; i <= count; i++) { const value = lua.lua_tolstring(state, i); parts.push(value ? to_jsstring(value) : 'nil'); }
+    output += parts.join('\\t') + '\\n'; return 0;
+  });
+  lua.lua_setglobal(L, to_luastring('print'));
+  let status = lauxlib.luaL_loadstring(L, to_luastring(code));
+  if (status === lua.LUA_OK) status = lua.lua_pcall(L, 0, lua.LUA_MULTRET, 0);
+  if (status !== lua.LUA_OK) { const err = lua.lua_tostring(L, -1); return { ok: false, error: err ? to_jsstring(err) : 'Lua error', output }; }
+  return { ok: true, output: output.replace(/\\n$/, '') };
+}
+self.onmessage = async ({ data }) => {
+  try { const result = data.lang === 'python' ? await runPython(data.code) : await runLua(data.code); self.postMessage(result); }
+  catch (error) { self.postMessage({ ok: false, error: String(error), output: '' }); }
+};`;
+let codeWorker = null;
+let codeWorkerUrl = null;
+function getCodeWorker() {
+  if (codeWorker) return codeWorker;
+  if (!codeWorkerUrl) codeWorkerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+  codeWorker = new Worker(codeWorkerUrl);
+  return codeWorker;
+}
+function executeCode(lang, code, timeout = 10000) {
+  return new Promise(resolve => {
+    const worker = getCodeWorker();
+    let settled = false;
+    const finish = result => {
+      if (settled) return; settled = true; clearTimeout(timer);
+      worker.removeEventListener('message', onMessage);
+      resolve(result);
+    };
+    const onMessage = event => finish(event.data);
+    const timer = setTimeout(() => {
+      if (codeWorker) codeWorker.terminate();
+      codeWorker = null;
+      finish({ ok: false, error: 'The program took too long, so it was stopped to keep the page responsive.', output: '' });
+    }, timeout);
     worker.addEventListener('message', onMessage, { once: true });
     worker.postMessage({ lang, code });
   });
