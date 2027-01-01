@@ -32,29 +32,29 @@ function saveDb() {
 
 const puzzles = {
   python: [
-    { id: 'py-01', title: 'Hello, world', difficulty: 'Beginner', description: 'Write a command that displays Hello, world! on the screen.', hint: 'Use print("Hello, world!").', starter: `# Display Hello, world! on the screen
+    { id: 'py-01', title: 'Boot Up the Space Station', difficulty: 'Beginner', description: 'The station computer is offline. Bring it back to life by displaying Hello, world! on the screen.', hint: 'The print() command sends a message to the screen.', starter: `# Display Hello, world! on the screen
 `, expected: 'Hello, world!' },
-    { id: 'py-02', title: 'Say hello in Thai', difficulty: 'Beginner', description: 'Display the text สวัสดี Python.', hint: 'Put the Thai text inside quotation marks.', starter: `# Display the Thai text สวัสดี Python.
+    { id: 'py-02', title: 'Send a Thai Welcome Message', difficulty: 'Beginner', description: 'A new teammate has joined the mission. Display สวัสดี Python so they feel welcome.', hint: 'Text goes inside quotation marks, then print() displays it.', starter: `# Display the Thai text สวัสดี Python.
 `, expected: 'สวัสดี Python' },
-    { id: 'py-03', title: 'Let Python calculate', difficulty: 'Easy', description: 'Calculate 2 + 3 and display the result.', hint: 'Try print(2 + 3). ', starter: `# Calculate 2 + 3 and display the result.
+    { id: 'py-03', title: 'Refuel the Rocket', difficulty: 'Easy', description: 'The rocket has 2 fuel cells and receives 3 more. Calculate the total and display it.', hint: 'Use + to add the two numbers, then display the result.', starter: `# Calculate 2 + 3 and display the result.
 `, expected: '5' },
-    { id: 'py-04', title: 'Multiply two numbers', difficulty: 'Easy', description: 'Display the result of 4 multiplied by 3.', hint: 'Use the * operator.', starter: `# Multiply 4 by 3 and display the result.
+    { id: 'py-04', title: 'Pack the Supply Crates', difficulty: 'Easy', description: 'There are 4 crates with 3 energy packs in each. Display how many energy packs there are altogether.', hint: 'Multiplication uses the * operator.', starter: `# Multiply 4 by 3 and display the result.
 `, expected: '12' },
-    { id: 'py-05', title: 'Count the letters', difficulty: 'Easy', description: 'Display the number of characters in the word code.', hint: 'Use len() to count the characters.', starter: `word = "code"
+    { id: 'py-05', title: 'Scan the Secret Password', difficulty: 'Easy', description: 'The scanner needs to know how many characters are in the word code. Display the character count.', hint: 'len() tells you how many characters are in a string.', starter: `word = "code"
 # Display the number of characters in word.
 `, expected: '4' },
-    { id: 'py-06', title: 'Count with a loop', difficulty: 'Easy', description: 'Use a loop to display 1, 2, and 3 on separate lines.', hint: 'Try range(1, 4).', starter: `# Use a loop to display 1, 2, and 3 on separate lines.
+    { id: 'py-06', title: 'Launch Countdown', difficulty: 'Easy', description: 'The rocket computer needs a short countdown. Use a loop to display 1, 2, and 3 on separate lines.', hint: 'A for loop with range(1, 4) visits 1, 2, and 3.', starter: `# Use a loop to display 1, 2, and 3 on separate lines.
 `, expected: '1\n2\n3' },
-    { id: 'py-07', title: 'Add a list of numbers', difficulty: 'Easy', description: 'Display the sum of 2, 4, and 6.', hint: 'Use sum() with a list.', starter: `numbers = [2, 4, 6]
+    { id: 'py-07', title: 'Total the Mission Supplies', difficulty: 'Easy', description: 'Your team collected 2, 4, and 6 supply packs. Add them up and display the total.', hint: 'Put the numbers in a list and use sum() to add them.', starter: `numbers = [2, 4, 6]
 # Display the sum of the numbers.
 `, expected: '12' },
-    { id: 'py-08', title: 'Make a decision', difficulty: 'Easy', description: 'Set score to 75 and display Pass when score is at least 50.', hint: 'Use an if statement and print("Pass").', starter: `score = 75
+    { id: 'py-08', title: 'Check the Pilot Test', difficulty: 'Easy', description: 'A pilot needs at least 50 points to fly. The score is 75. Display Pass if the requirement is met.', hint: 'Use an if statement to check whether score is at least 50.', starter: `score = 75
 # Display Pass when score is at least 50.
 `, expected: 'Pass' },
-    { id: 'py-09', title: 'Change text to uppercase', difficulty: 'Easy', description: 'Display ARENA in uppercase letters.', hint: 'Use the .upper() string method.', starter: `word = "arena"
+    { id: 'py-09', title: 'Activate the Arena Sign', difficulty: 'Easy', description: 'The arena sign must show ARENA in capital letters. Convert the word stored in word and display it.', hint: 'The .upper() method changes a string to uppercase.', starter: `word = "arena"
 # Display word in uppercase.
 `, expected: 'ARENA' },
-    { id: 'py-10', title: 'Write a function', difficulty: 'Challenge', description: 'Create add(a, b) and display the result of add(7, 5).', hint: 'Return a + b from the function.', starter: `def add(a, b):
+    { id: 'py-10', title: 'Build a Repair Calculator', difficulty: 'Challenge', description: 'The repair bot needs a reusable calculator. Create add(a, b), then display the result when it receives 7 and 5.', hint: 'Inside the function, return a + b. Then call the function with 7 and 5.', starter: `def add(a, b):
     # Return the sum of a and b.
     pass
 
@@ -62,29 +62,29 @@ const puzzles = {
 `, expected: '12' }
   ],
   lua: [
-    { id: 'lua-01', title: 'Hello, Lua', difficulty: 'Beginner', description: 'Display Hello, Lua! on the screen.', hint: 'In Lua, use print("Hello, Lua!").', starter: `-- Display Hello, Lua! on the screen.
+    { id: 'lua-01', title: 'Wake the Lua Control Room', difficulty: 'Beginner', description: 'The control room is waiting for its first message. Display Hello, Lua! on the screen.', hint: 'Use Lua’s print() command to display a message.', starter: `-- Display Hello, Lua! on the screen.
 `, expected: 'Hello, Lua!' },
-    { id: 'lua-02', title: 'Thai text', difficulty: 'Beginner', description: 'Display the text สวัสดี Lua.', hint: 'Put the text inside quotation marks.', starter: `-- Display the Thai text สวัสดี Lua.
+    { id: 'lua-02', title: 'Welcome the New Crew', difficulty: 'Beginner', description: 'Send your new crew member a Thai greeting by displaying สวัสดี Lua.', hint: 'Put the message inside quotation marks and pass it to print().', starter: `-- Display the Thai text สวัสดี Lua.
 `, expected: 'สวัสดี Lua' },
-    { id: 'lua-03', title: 'Calculate with Lua', difficulty: 'Easy', description: 'Calculate 6 + 4 and display the result.', hint: 'Try print(6 + 4). ', starter: `-- Calculate 6 + 4 and display the result.
+    { id: 'lua-03', title: 'Restore the Power Cells', difficulty: 'Easy', description: 'The ship has 6 charged cells and finds 4 more. Calculate the new total and display it.', hint: 'Use + to add the numbers inside print().', starter: `-- Calculate 6 + 4 and display the result.
 `, expected: '10' },
-    { id: 'lua-04', title: 'Multiply two numbers', difficulty: 'Easy', description: 'Display the result of 4 multiplied by 3.', hint: 'Use the * operator.', starter: `-- Multiply 4 by 3 and display the result.
+    { id: 'lua-04', title: 'Prepare the Crew Meals', difficulty: 'Easy', description: 'There are 4 crew members and each needs 3 meal packs. Display the total number of packs.', hint: 'Use * for multiplication.', starter: `-- Multiply 4 by 3 and display the result.
 `, expected: '12' },
-    { id: 'lua-05', title: 'Count the letters', difficulty: 'Easy', description: 'Display the number of characters in the word code.', hint: 'In Lua, # returns the length of a string.', starter: `local word = "code"
+    { id: 'lua-05', title: 'Read the Access Code', difficulty: 'Easy', description: 'The security panel needs the length of the word code. Display how many characters it contains.', hint: 'In Lua, # before a string gives its length.', starter: `local word = "code"
 -- Display the number of characters in word.
 `, expected: '4' },
-    { id: 'lua-06', title: 'Count with a loop', difficulty: 'Easy', description: 'Use a loop to display 1, 2, and 3 on separate lines.', hint: 'Use a numeric for loop from 1 to 3.', starter: `-- Use a numeric for loop to display 1, 2, and 3.
+    { id: 'lua-06', title: 'Three-Step Engine Test', difficulty: 'Easy', description: 'Test the engine by displaying 1, 2, and 3 on separate lines using a loop.', hint: 'A numeric for loop can count from 1 through 3.', starter: `-- Use a numeric for loop to display 1, 2, and 3.
 `, expected: '1\n2\n3' },
-    { id: 'lua-07', title: 'Add a table of numbers', difficulty: 'Easy', description: 'Display the sum of 2, 4, and 6 from a table.', hint: 'Loop through the table with ipairs().', starter: `local values = {2, 4, 6}
+    { id: 'lua-07', title: 'Count the Cargo', difficulty: 'Easy', description: 'The cargo table contains 2, 4, and 6 supply packs. Add every value and display the total.', hint: 'Use ipairs() to visit each value, add it to a total, then print the total.', starter: `local values = {2, 4, 6}
 -- Add the values and display their sum.
 `, expected: '12' },
-    { id: 'lua-08', title: 'Make a decision', difficulty: 'Easy', description: 'Set score to 75 and display Pass when score is at least 50.', hint: 'Use if, then, else, and end.', starter: `local score = 75
+    { id: 'lua-08', title: 'Approve the Landing', difficulty: 'Easy', description: 'The landing system needs a score of at least 50. The pilot scored 75. Display Pass when the pilot qualifies.', hint: 'Use if score >= 50 then, followed by the message and end.', starter: `local score = 75
 -- Display Pass when score is at least 50.
 `, expected: 'Pass' },
-    { id: 'lua-09', title: 'Change text to uppercase', difficulty: 'Easy', description: 'Display ARENA in uppercase letters.', hint: 'Use string.upper().', starter: `local word = "arena"
+    { id: 'lua-09', title: 'Broadcast the Arena Name', difficulty: 'Easy', description: 'The ship’s display needs the word ARENA in capital letters. Convert word and show the result.', hint: 'Use string.upper() to convert the text.', starter: `local word = "arena"
 -- Display word in uppercase.
 `, expected: 'ARENA' },
-    { id: 'lua-10', title: 'Write a function', difficulty: 'Challenge', description: 'Create add(a, b) and display the result of add(7, 5).', hint: 'Return a + b from the function.', starter: `local function add(a, b)
+    { id: 'lua-10', title: 'Program the Repair Droid', difficulty: 'Challenge', description: 'Give the repair droid a reusable add(a, b) function. Test it with 7 and 5 and display the result.', hint: 'Return a + b inside the function, close it with end, then call add(7, 5).', starter: `local function add(a, b)
     -- Return the sum of a and b.
 end
 
@@ -92,16 +92,16 @@ end
 `, expected: '12' }
   ],
   block: [
-    { id: 'bl-01', title: 'Make the character say hello', difficulty: 'Beginner', description: 'Arrange blocks so the character says HELLO after the program starts.', hint: 'Start the program first, then add the say command.', expectedBlocks: ['start', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'say', label: 'Say HELLO', color: 'blue' }, { id: 'jump', label: 'Jump', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }] },
-    { id: 'bl-02', title: 'Move and turn', difficulty: 'Easy', description: 'Start the program, move 10 steps, then turn 90 degrees.', hint: 'Use this order: start → move → turn.', expectedBlocks: ['start', 'move', 'turn'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'turn', label: 'Turn 90°', color: 'green' }, { id: 'say', label: 'Say HELLO', color: 'orange' }] },
-    { id: 'bl-03', title: 'Use a repeat block', difficulty: 'Challenge', description: 'Start the program, then repeat the move 10 steps command three times.', hint: 'Use start, repeat 3 times, then move.', expectedBlocks: ['start', 'repeat', 'move'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'repeat', label: 'Repeat 3 times', color: 'orange' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'turn', label: 'Turn 90°', color: 'green' }] },
-    { id: 'bl-04', title: 'Wait before speaking', difficulty: 'Beginner', description: 'Start the program, wait one second, then say HELLO.', hint: 'Place wait between start and say.', expectedBlocks: ['start', 'wait', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'wait', label: 'Wait 1 second', color: 'orange' }, { id: 'say', label: 'Say HELLO', color: 'blue' }, { id: 'jump', label: 'Jump', color: 'green' }] },
-    { id: 'bl-05', title: 'Move, then repeat', difficulty: 'Easy', description: 'Start the program, move 10 steps, then repeat the move three times.', hint: 'Put the first move before the repeat block.', expectedBlocks: ['start', 'move', 'repeat'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'repeat', label: 'Repeat 3 times', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }] },
-    { id: 'bl-06', title: 'Turn, move, and speak', difficulty: 'Easy', description: 'Start the program, turn 90 degrees, move 10 steps, then say HELLO.', hint: 'Use the order shown in the description.', expectedBlocks: ['start', 'turn', 'move', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'turn', label: 'Turn 90°', color: 'green' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'say', label: 'Say HELLO', color: 'orange' }] },
-    { id: 'bl-07', title: 'Repeat a turn', difficulty: 'Challenge', description: 'Start the program, repeat a turn 90 degrees three times, then move 10 steps.', hint: 'Place repeat before turn and move after it.', expectedBlocks: ['start', 'repeat', 'turn', 'move'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'repeat', label: 'Repeat 3 times', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }] },
-    { id: 'bl-08', title: 'Move twice, then speak', difficulty: 'Easy', description: 'Start the program, move 10 steps twice, then say HELLO.', hint: 'The move block should appear twice before say.', expectedBlocks: ['start', 'move', 'move', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'say', label: 'Say HELLO', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }] },
-    { id: 'bl-09', title: 'Repeat, turn, and move', difficulty: 'Challenge', description: 'Start the program, repeat the turn three times, then move 10 steps.', hint: 'Start → repeat → turn → move.', expectedBlocks: ['start', 'repeat', 'turn', 'move'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'repeat', label: 'Repeat 3 times', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }] },
-    { id: 'bl-10', title: 'Say hello after moving', difficulty: 'Beginner', description: 'Start the program, move 10 steps, then say HELLO.', hint: 'Put move between start and say.', expectedBlocks: ['start', 'move', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'say', label: 'Say HELLO', color: 'orange' }, { id: 'wait', label: 'Wait 1 second', color: 'green' }] }
+    { id: 'bl-01', title: 'Greet the Lost Explorer', difficulty: 'Beginner', description: 'An explorer has arrived at your base. Arrange the blocks so your character says HELLO when the program starts.', hint: 'The start block goes first. The say block comes after it.', expectedBlocks: ['start', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'say', label: 'Say HELLO', color: 'blue' }, { id: 'jump', label: 'Jump', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }] },
+    { id: 'bl-02', title: 'Find the Hidden Flag', difficulty: 'Easy', description: 'Guide your character toward a hidden flag: start the program, move 10 steps, then turn 90 degrees.', hint: 'Put the start block first, then move, then turn.', expectedBlocks: ['start', 'move', 'turn'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'turn', label: 'Turn 90°', color: 'green' }, { id: 'say', label: 'Say HELLO', color: 'orange' }] },
+    { id: 'bl-03', title: 'Cross the Lava Bridge', difficulty: 'Challenge', description: 'The bridge is long. Start the program and use a repeat block to move 10 steps three times.', hint: 'Start the program, repeat three times, and place move inside the repeat sequence.', expectedBlocks: ['start', 'repeat', 'move'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'repeat', label: 'Repeat 3 times', color: 'orange' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'turn', label: 'Turn 90°', color: 'green' }] },
+    { id: 'bl-04', title: 'Wait for the Rescue Signal', difficulty: 'Beginner', description: 'The radio needs one second to connect. Start the program, wait, then say HELLO.', hint: 'The wait block belongs between start and say.', expectedBlocks: ['start', 'wait', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'wait', label: 'Wait 1 second', color: 'orange' }, { id: 'say', label: 'Say HELLO', color: 'blue' }, { id: 'jump', label: 'Jump', color: 'green' }] },
+    { id: 'bl-05', title: 'Reach the Supply Drop', difficulty: 'Easy', description: 'Move toward the supply drop once, then use a repeat block for three more moves.', hint: 'Place start first, one move next, and repeat after that.', expectedBlocks: ['start', 'move', 'repeat'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'repeat', label: 'Repeat 3 times', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }] },
+    { id: 'bl-06', title: 'Signal the Rescue Team', difficulty: 'Easy', description: 'Turn toward the rescue team, move closer, then send a greeting. Arrange the blocks in that order after start.', hint: 'Use start → turn → move → say.', expectedBlocks: ['start', 'turn', 'move', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'turn', label: 'Turn 90°', color: 'green' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'say', label: 'Say HELLO', color: 'orange' }] },
+    { id: 'bl-07', title: 'Escape the Maze Corner', difficulty: 'Challenge', description: 'Turn three times to face the exit, then move forward. Put the turn action inside a repeat block.', hint: 'Start, repeat the turn three times, then move.', expectedBlocks: ['start', 'repeat', 'turn', 'move'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'repeat', label: 'Repeat 3 times', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }] },
+    { id: 'bl-08', title: 'Deliver the Message', difficulty: 'Easy', description: 'Your character must take two steps forward before greeting the base. Use the move block twice, then say HELLO.', hint: 'After start, add two move blocks before say.', expectedBlocks: ['start', 'move', 'move', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'say', label: 'Say HELLO', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }] },
+    { id: 'bl-09', title: 'Spin to Face the Exit', difficulty: 'Challenge', description: 'The character is facing the wrong way. Repeat a 90-degree turn three times, then move toward the exit.', hint: 'Put repeat after start, turn after repeat, and move last.', expectedBlocks: ['start', 'repeat', 'turn', 'move'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'repeat', label: 'Repeat 3 times', color: 'orange' }, { id: 'turn', label: 'Turn 90°', color: 'green' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }] },
+    { id: 'bl-10', title: 'Welcome Back to Base', difficulty: 'Beginner', description: 'Your explorer has returned. Start the program, walk 10 steps to the base, then say HELLO.', hint: 'Use start first, move second, and say last.', expectedBlocks: ['start', 'move', 'say'], blockOptions: [{ id: 'start', label: 'When program starts', color: 'purple' }, { id: 'move', label: 'Move 10 steps', color: 'blue' }, { id: 'say', label: 'Say HELLO', color: 'orange' }, { id: 'wait', label: 'Wait 1 second', color: 'green' }] }
   ]
 };
 
