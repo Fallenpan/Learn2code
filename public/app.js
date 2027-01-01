@@ -1,3 +1,95 @@
+// Codecraft Arena interface language switcher (English / Thai).
+(() => {
+  const translations = {
+    "Home":"หน้าแรก","Dashboard":"แดชบอร์ด","Learn":"เรียนรู้","Random Puzzles":"โจทย์สุ่ม","Practice":"ฝึกเขียนโค้ด","Coaches":"โค้ช","1v1 Arena":"สนามประลอง 1v1","Help":"ช่วยเหลือ","Settings":"ตั้งค่า","DEV Console":"คอนโซล DEV",
+    "Sign In":"เข้าสู่ระบบ","Sign Up":"สมัครสมาชิก","Sign Out":"ออกจากระบบ","Get Started ":"เริ่มต้นใช้งาน ","Explore Features ":"ดูฟีเจอร์ ","LEARN • BUILD • COMPETE":"เรียนรู้ • สร้างสรรค์ • แข่งขัน",
+    "Your next move":"ก้าวต่อไปของคุณ","starts with code.":"เริ่มต้นด้วยโค้ด","Learn to code, solve hands-on challenges, and sharpen your skills. Start as a beginner, build real confidence, and challenge other players in the arena.":"เรียนเขียนโค้ด ลงมือแก้โจทย์ และพัฒนาทักษะของคุณ เริ่มจากพื้นฐาน สร้างความมั่นใจ แล้วไปท้าทายผู้เล่นคนอื่นในสนามประลอง",
+    "Learn by doing.":"เรียนรู้ด้วยการลงมือทำ","Go beyond reading. Write code, run it, and see what happens.":"มากกว่าแค่อ่าน ลองเขียนโค้ด กดรัน แล้วดูผลลัพธ์ด้วยตัวเอง",
+    "YOUR CODING SPACE":"พื้นที่เขียนโค้ดของคุณ","Coding modes":"รูปแบบการเขียนโค้ด","Starter challenges":"โจทย์เริ่มต้น","Live challenges":"การแข่งขันสด",
+    "CHOOSE YOUR PATH":"เลือกเส้นทางของคุณ","Choose your coding path.":"เลือกเส้นทางการเขียนโค้ด","Start with the language that fits you, then level up one challenge at a time.":"เริ่มจากภาษาที่เหมาะกับคุณ แล้วพัฒนาฝีมือทีละโจทย์",
+    "Beginner friendly":"เหมาะสำหรับมือใหม่","Game friendly":"เหมาะกับการทำเกม","Visual learning":"เรียนรู้ผ่านภาพ","A friendly first language for problem-solving, automation, data, and AI.":"ภาษาเริ่มต้นที่เข้าใจง่าย เหมาะกับการแก้ปัญหา ระบบอัตโนมัติ ข้อมูล และ AI","A lightweight language for learning logic and building game scripts.":"ภาษาเรียบง่ายสำหรับฝึกตรรกะและเขียนสคริปต์เกม","Snap visual blocks together and learn programming logic without syntax stress.":"ลากบล็อกมาต่อกันเพื่อเรียนรู้ตรรกะการเขียนโปรแกรมโดยไม่ต้องกังวลเรื่องไวยากรณ์",
+    "Explore Python ":"ดู Python ","Explore Lua ":"ดู Lua ","Explore Blocks ":"ดูบล็อก ","LEVEL UP TOGETHER":"พัฒนาฝีมือไปด้วยกัน","Practice solo.":"ฝึกคนเดียว","Compete together.":"แข่งขันไปด้วยกัน","Challenge another player with the same coding puzzle. Solve it first, score a point, and race to six.":"ท้าทายผู้เล่นอื่นด้วยโจทย์เดียวกัน ใครตอบถูกก่อนรับหนึ่งคะแนน แข่งขันให้ถึงหกคะแนน",
+    "HOW IT WORKS":"วิธีใช้งาน","Three steps to your first win.":"สามขั้นตอนสู่ชัยชนะครั้งแรก","Start with the basics and build confidence at your own pace.":"เริ่มจากพื้นฐานและพัฒนาความมั่นใจในแบบของคุณ",
+    "Create an account":"สร้างบัญชี","Save your progress, track your rating, and unlock the arena.":"บันทึกความคืบหน้า ติดตามคะแนน และปลดล็อกสนามประลอง","Learn and practice":"เรียนรู้และฝึกฝน","Follow lessons, write code, run it, and solve challenges.":"เรียนตามบท เขียนโค้ด กดรัน และแก้โจทย์","Challenge and grow":"ท้าทายและเติบโต","Match with other players, earn wins, and raise your ELO.":"แข่งกับผู้เล่นอื่น คว้าชัยชนะ และเพิ่มคะแนน ELO",
+    "READY WHEN YOU ARE":"พร้อมเมื่อไหร่ก็เริ่มได้","Your first line":"โค้ดบรรทัดแรกของคุณ","starts here.":"เริ่มต้นที่นี่","Create your free account and step into Codecraft Arena.":"สร้างบัญชีฟรีแล้วเข้าสู่ Codecraft Arena",
+    "YOUR ARENA":"สนามของคุณ","Your next challenge is waiting. Pick a mode and keep your streak going.":"โจทย์ถัดไปรอคุณอยู่ เลือกโหมดแล้วฝึกฝนต่อได้เลย","YOUR ELO RATING":"คะแนน ELO ของคุณ","Starting rating":"คะแนนเริ่มต้น",
+    "Practice Lab":"ห้องฝึกเขียนโค้ด","Write Python, Lua, or build with blocks.":"เขียน Python, Lua หรือสร้างโปรแกรมด้วยบล็อก","Learn to Code":"เรียนเขียนโค้ด","Build strong foundations with guided lessons.":"สร้างพื้นฐานให้แข็งแกร่งด้วยบทเรียนแนะนำ","1v1 Fight Arena":"สนามต่อสู้ 1v1","Find an opponent and race to six points.":"หาคู่แข่งแล้วแข่งให้ถึงหกคะแนน",
+    "LEARNING PATH":"เส้นทางการเรียนรู้","Learn step by step.":"เรียนรู้ทีละขั้นตอน","Build strong foundations with five guided lessons.":"สร้างพื้นฐานให้แข็งแกร่งด้วยบทเรียนแนะนำห้าบท",
+    "PRACTICE LAB":"ห้องฝึกเขียนโค้ด","Write code. Solve problems.":"เขียนโค้ด แก้ปัญหา","Choose a language, run your solution, and unlock the next challenge.":"เลือกภาษา รันโค้ดของคุณ และปลดล็อกโจทย์ถัดไป","MODES":"โหมด","Pick a random challenge ↗":"สุ่มโจทย์ ↗","Code editor":"พื้นที่เขียนโค้ด","Visual blocks":"บล็อกภาพ","PROGRESS":"ความคืบหน้า","solved":"แก้แล้ว",
+    "CODING COACHES":"โค้ชเขียนโค้ด","Find your way through it.":"หาคำตอบไปด้วยกัน","Choose one of 12 topic-focused coaches for a practical hint and a next step.":"เลือกโค้ชจาก 12 หัวข้อเพื่อรับคำแนะนำและแนวทางฝึกต่อ",
+    "HELP CENTER":"ศูนย์ช่วยเหลือ","Need a hand?":"ต้องการความช่วยเหลือไหม","Search answers about accounts, coding practice, lessons, and matches.":"ค้นหาคำตอบเกี่ยวกับบัญชี การฝึกเขียนโค้ด บทเรียน และการแข่งขัน",
+    "PLAYER PREFERENCES":"การตั้งค่าผู้เล่น","Make the arena yours.":"ปรับสนามให้เป็นแบบของคุณ","Update your profile and practice preferences.":"แก้ไขโปรไฟล์และการตั้งค่าการฝึก",
+    "LIVE 1V1 BATTLE":"การแข่งขัน 1V1 สด","Fight ":"ต่อสู้ ","Arena":"อารีนา","Match in real time. Solve first to score. First to six points wins.":"แข่งขันแบบเรียลไทม์ ตอบถูกก่อนรับคะแนน ใครถึงหกคะแนนก่อนเป็นผู้ชนะ",
+    "Ready to compete?":"พร้อมแข่งขันหรือยัง?","Choose a coding mode and find another player who is ready to solve the same challenge.":"เลือกโหมดเขียนโค้ดแล้วหาผู้เล่นที่พร้อมแก้โจทย์เดียวกัน","Find an opponent ":"หาคู่แข่ง ","BATTLE RULES":"กติกาการแข่งขัน","How it works":"วิธีเล่น","TOP PLAYERS":"ผู้เล่นยอดเยี่ยม","Leaderboard":"ตารางอันดับ",
+    "Loading challenge…":"กำลังโหลดโจทย์…","Loading leaderboard…":"กำลังโหลดตารางอันดับ…","Loading permissions…":"กำลังโหลดสิทธิ์…","Loading player records…":"กำลังโหลดข้อมูลผู้เล่น…",
+    "Preferred coding language":"ภาษาเขียนโค้ดที่ต้องการ","Sound effects":"เสียงเอฟเฟกต์","Interface sounds and match alerts":"เสียงของระบบและการแจ้งเตือนการแข่งขัน","Compact layout":"รูปแบบกะทัดรัด","Use tighter spacing in the app":"ลดระยะห่างภายในแอป","Helpful tips":"คำแนะนำ","Show hints in lessons and puzzles":"แสดงคำใบ้ในบทเรียนและโจทย์","Save changes →":"บันทึกการเปลี่ยนแปลง →",
+    "Main navigation":"เมนูหลัก","Open menu":"เปิดเมนู","Search help topics…":"ค้นหาหัวข้อช่วยเหลือ…","Your coach's guidance will appear here.":"คำแนะนำจากโค้ชจะแสดงที่นี่","YOUR QUESTION":"คำถามของคุณ","Get a coaching hint →":"รับคำแนะนำจากโค้ช →",
+    "Both players receive the same challenge.":"ผู้เล่นทั้งสองได้รับโจทย์เดียวกัน","The first correct answer earns one point.":"ผู้ที่ตอบถูกก่อนจะได้หนึ่งคะแนน","First player to six points wins.":"ผู้ที่ได้หกคะแนนก่อนเป็นผู้ชนะ","The winner earns 8 ELO.":"ผู้ชนะได้รับ 8 คะแนน ELO","ELO cannot fall below 100.":"คะแนน ELO จะไม่ต่ำกว่า 100","Every account starts at ":"ทุกบัญชีเริ่มต้นที่ "
+  };
+  const reverse = Object.fromEntries(Object.entries(translations).map(([en,th])=>[th,en]));
+  const dict = { en: reverse, th: translations };
+  let language = (() => { try { return localStorage.getItem('codecraft-language') || (navigator.language?.toLowerCase().startsWith('th') ? 'th' : 'en'); } catch { return 'en'; } })();
+  const original = new WeakMap();
+  function translate(root = document) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest('script,style,textarea,code,pre,.code-editor,.syntax-line,.code-lines')) continue;
+      const raw = node.nodeValue;
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      const key = original.get(node) || trimmed;
+      const value = dict[language][key];
+      if (value) {
+        original.set(node, key);
+        node.nodeValue = raw.replace(trimmed, value);
+      }
+    }
+    root.querySelectorAll?.('[placeholder],[aria-label],[title]').forEach(el => {
+      for (const attr of ['placeholder','aria-label','title']) {
+        if (!el.hasAttribute(attr)) continue;
+        const key = el.dataset['i18n'+attr] || el.getAttribute(attr);
+        if (dict[language][key]) { el.dataset['i18n'+attr] = key; el.setAttribute(attr, dict[language][key]); }
+      }
+    });
+  }
+  function setLanguage(next) {
+    language = next === 'th' ? 'th' : 'en';
+    try { localStorage.setItem('codecraft-language', language); } catch {}
+    document.documentElement.lang = language;
+    document.title = language === 'th' ? 'Codecraft Arena — เรียนรู้ สร้างสรรค์ แข่งขัน' : 'Codecraft Arena — Learn. Build. Fight.';
+    translate();
+    const picker = document.getElementById('codecraft-language');
+    if (picker) picker.value = language;
+  }
+  function mount() {
+    const actions = document.querySelector('.header-actions');
+    if (!actions || document.getElementById('codecraft-language')) return;
+    const wrap = document.createElement('label');
+    wrap.className = 'language-switch-wrap';
+    wrap.setAttribute('aria-label','Website language');
+    const picker = document.createElement('select');
+    picker.id = 'codecraft-language';
+    picker.className = 'language-switch';
+    picker.innerHTML = '<option value="en">🇬🇧 EN</option><option value="th">🇹🇭 TH</option>';
+    picker.addEventListener('change', () => setLanguage(picker.value));
+    wrap.append(picker);
+    actions.prepend(wrap);
+    setLanguage(language);
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'characterData') translate(record.target.parentElement || document);
+        for (const node of record.addedNodes || []) if (node.nodeType === 1) translate(node);
+      }
+    });
+    observer.observe(document.body, {subtree:true,childList:true,characterData:true});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, {once:true});
+  else mount();
+})(); 
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const SUPABASE_URL = window.CODECRAFT_CONFIG?.supabaseUrl || '';
