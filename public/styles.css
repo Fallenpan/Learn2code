@@ -29,3 +29,31 @@ body.app-mode .code-editor{resize:none}
 .moderation-reason{grid-column:1/-1;color:#ffb5be;font-size:10px}
 .dev-safety-note{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:700px){.moderation-row{grid-template-columns:1fr;gap:8px}.moderation-actions{justify-content:flex-start}.dev-console-card{padding:16px}.dev-console-head{align-items:flex-start;flex-direction:column}}
+
+/* Responsive interaction fix: keep app content scrollable on small and split-screen viewports. */
+body.app-mode, body.auth-open {
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+body.app-mode main {
+  height: auto;
+  min-height: calc(100dvh - 82px);
+  overflow: visible;
+}
+body.app-mode .view.active {
+  height: auto;
+  min-height: calc(100dvh - 82px);
+  overflow: visible;
+}
+body.app-mode .learn-layout,
+body.app-mode .practice-layout,
+body.app-mode .fight-layout {
+  max-height: none;
+  overflow: visible;
+}
+@media (max-width: 700px) {
+  body.app-mode main { min-height: calc(100dvh - 70px); }
+  body.app-mode .view.active { min-height: calc(100dvh - 70px); }
+}
