@@ -5,14 +5,14 @@ document.addEventListener('click', event => {
   event.preventDefault();
   if (button.id === 'login-open') openAuth('login');
   else if (button.id === 'signup-open' || button.id === 'cta-signup') state.user ? setView('dashboard') : openAuth('register');
-  else state.user ? setView('dashboard') : openAuth('login');
+  else state.user ? setView('dashboard') : openAuth('register');
 });
 
 // Codecraft Arena interface language switcher (English / Thai).
 (() => {
   const translations = {
     "Home":"หน้าแรก","Dashboard":"แดชบอร์ด","Learn":"เรียนรู้","Random Puzzles":"โจทย์สุ่ม","Practice":"ฝึกเขียนโค้ด","Coaches":"โค้ช","1v1 Arena":"สนามประลอง 1v1","Help":"ช่วยเหลือ","Settings":"ตั้งค่า","DEV Console":"คอนโซล DEV",
-    "Sign In":"เข้าสู่ระบบ","Sign Up":"สมัครสมาชิก","Sign Out":"ออกจากระบบ","Get Started ":"เริ่มต้นใช้งาน ","Explore Features ":"ดูฟีเจอร์ ","LEARN • BUILD • COMPETE":"เรียนรู้ • สร้างสรรค์ • แข่งขัน",
+    "Sign In":"เข้าสู่ระบบ","Sign Up":"สมัครสมาชิก","Sign Out":"ออกจากระบบ","Get Started ":"เริ่มต้นใช้งาน ","Explore Features ":"ดูฟีเจอร์ ","No experience needed · Learn by trying":"ไม่ต้องมีประสบการณ์ · เรียนรู้จากการลองทำ",""LEARN • BUILD • COMPETE":"เรียนรู้ • สร้างสรรค์ • แข่งขัน",
     "Your next move":"ก้าวต่อไปของคุณ","starts with code.":"เริ่มต้นด้วยโค้ด","Learn to code, solve hands-on challenges, and sharpen your skills. Start as a beginner, build real confidence, and challenge other players in the arena.":"เรียนเขียนโค้ด ลงมือแก้โจทย์ และพัฒนาทักษะของคุณ เริ่มจากพื้นฐาน สร้างความมั่นใจ แล้วไปท้าทายผู้เล่นคนอื่นในสนามประลอง",
     "Learn by doing.":"เรียนรู้ด้วยการลงมือทำ","Go beyond reading. Write code, run it, and see what happens.":"มากกว่าแค่อ่าน ลองเขียนโค้ด กดรัน แล้วดูผลลัพธ์ด้วยตัวเอง",
     "YOUR CODING SPACE":"พื้นที่เขียนโค้ดของคุณ","Coding modes":"รูปแบบการเขียนโค้ด","Starter challenges":"โจทย์เริ่มต้น","Live challenges":"การแข่งขันสด",
