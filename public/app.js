@@ -109,8 +109,34 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const SUPABASE_URL = window.CODECRAFT_CONFIG?.supabaseUrl || '';
 const SUPABASE_ANON_KEY = window.CODECRAFT_CONFIG?.supabaseAnonKey || '';
+const rememberDevice = (() => {
+  try { return localStorage.getItem('codecraft-remember-device') !== 'false'; } catch { return true; }
+})();
+const authStorage = {
+  getItem(key) {
+    try {
+      const local = localStorage.getItem(key);
+      if (local !== null) return local;
+      return sessionStorage.getItem(key);
+    } catch { return null; }
+  },
+  setItem(key, value) {
+    try {
+      if (localStorage.getItem('codecraft-remember-device') !== 'false') {
+        localStorage.setItem(key, value);
+        sessionStorage.removeItem(key);
+      } else {
+        sessionStorage.setItem(key, value);
+        localStorage.removeItem(key);
+      }
+    } catch (error) { console.warn('Could not save the sign-in session in this browser.', error); }
+  },
+  removeItem(key) {
+    try { localStorage.removeItem(key); sessionStorage.removeItem(key); } catch {}
+  }
+};
 const supabaseClient = window.supabase?.createClient && SUPABASE_URL && SUPABASE_ANON_KEY
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } })
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storage: authStorage } })
   : null;
 const state = {
   user: null,
@@ -695,6 +721,14 @@ async function usernameSignIn(username, password) {
   if (!response.ok) throw new Error(data.error || 'Username and password do not match.');
   const { error } = await supabaseClient.auth.setSession(data.session);
   if (error) throw error;
+}
+
+const rememberCheckbox = $('#remember-device');
+if (rememberCheckbox) {
+  try { rememberCheckbox.checked = localStorage.getItem('codecraft-remember-device') !== 'false'; } catch { rememberCheckbox.checked = true; }
+  rememberCheckbox.addEventListener('change', () => {
+    try { localStorage.setItem('codecraft-remember-device', rememberCheckbox.checked ? 'true' : 'false'); } catch {}
+  });
 }
 
 $('#auth-form').addEventListener('submit', async event => {
