@@ -29,3 +29,52 @@ body.app-mode .code-editor{resize:none}
 .moderation-reason{grid-column:1/-1;color:#ffb5be;font-size:10px}
 .dev-safety-note{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:700px){.moderation-row{grid-template-columns:1fr;gap:8px}.moderation-actions{justify-content:flex-start}.dev-console-card{padding:16px}.dev-console-head{align-items:flex-start;flex-direction:column}}
+
+
+/* Responsive viewport and split-screen recovery */
+html{min-height:100%;height:auto}
+body.app-mode{
+  height:auto;
+  min-height:100dvh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+}
+body.app-mode main{
+  height:auto;
+  min-height:calc(100dvh - 82px);
+  overflow:visible;
+}
+body.app-mode .view.active{
+  height:auto;
+  min-height:calc(100dvh - 82px);
+  overflow:visible;
+}
+body.app-mode .learn-layout,
+body.app-mode .practice-layout,
+body.app-mode .fight-layout{
+  max-height:none;
+  overflow:visible;
+}
+body.app-mode .challenge-column,
+body.app-mode .lesson-content,
+body.app-mode .fight-main,
+body.app-mode .fight-side{min-width:0}
+body.app-mode .app-view{padding-bottom:max(32px,env(safe-area-inset-bottom))}
+@media(max-width:700px){
+  body.app-mode main{min-height:calc(100dvh - 70px)}
+  body.app-mode .view.active{min-height:calc(100dvh - 70px)}
+  body.app-mode .app-view{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+  body.app-mode .site-header{position:sticky;top:0;z-index:20}
+  body.app-mode .learn-sidebar{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch}
+  body.app-mode .practice-sidebar{min-width:0}
+  body.app-mode .page-heading{flex-wrap:wrap}
+  body.app-mode .rating-card{max-width:100%}
+}
+@media(max-width:380px){
+  body.app-mode .app-view .page-heading h1{font-size:clamp(20px,6vw,24px)}
+  body.app-mode .challenge-card,
+  body.app-mode .workspace-card,
+  body.app-mode .lesson-content{padding:14px}
+  body.app-mode .editor-actions{flex-wrap:wrap}
+}
