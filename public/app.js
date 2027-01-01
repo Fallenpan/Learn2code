@@ -115,8 +115,10 @@ const rememberDevice = (() => {
 const authStorage = {
   getItem(key) {
     try {
-      const local = localStorage.getItem(key);
-      if (local !== null) return local;
+      if (localStorage.getItem('codecraft-remember-device') !== 'false') {
+        const local = localStorage.getItem(key);
+        if (local !== null) return local;
+      }
       return sessionStorage.getItem(key);
     } catch { return null; }
   },
