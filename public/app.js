@@ -54,7 +54,9 @@ document.addEventListener('click', event => {
       const value = dict[language][key];
       if (value) {
         original.set(node, key);
-        node.nodeValue = raw.replace(trimmed, value);
+        const translated = raw.replace(trimmed, value);
+        // Avoid writing the same text again: the MutationObserver watches characterData.
+        if (translated !== raw) node.nodeValue = translated;
       }
     }
     root.querySelectorAll?.('[placeholder],[aria-label],[title]').forEach(el => {
