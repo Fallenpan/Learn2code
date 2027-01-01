@@ -78,3 +78,62 @@ body.app-mode .app-view{padding-bottom:max(32px,env(safe-area-inset-bottom))}
   body.app-mode .lesson-content{padding:14px}
   body.app-mode .editor-actions{flex-wrap:wrap}
 }
+
+
+/* Split-screen and small-viewport usability */
+@media (max-width: 900px) {
+  .site-header { padding-left: max(3vw, 14px); padding-right: max(3vw, 14px); gap: 10px; }
+  .main-nav { gap: 2px; }
+  .nav-link { padding: 9px 8px; }
+  .hero { gap: 24px; }
+  .learn-layout { grid-template-columns: minmax(170px, 220px) minmax(0, 1fr); }
+  .practice-layout { grid-template-columns: minmax(155px, 190px) minmax(0, 1fr); }
+  .fight-layout { grid-template-columns: minmax(0, 1fr) minmax(220px, 270px); }
+}
+@media (max-width: 700px) {
+  .site-header { min-height: 64px; height: auto; padding-top: 9px; padding-bottom: 9px; flex-wrap: wrap; }
+  .brand { font-size: 16px; }
+  .header-actions { gap: 6px; margin-left: auto; }
+  .header-actions .button { padding: 8px 10px; font-size: 11px; }
+  .main-nav { display: none; order: 3; width: 100%; flex-wrap: wrap; padding: 8px 0 2px; }
+  .main-nav.open { display: flex; }
+  .main-nav .nav-link { flex: 1 1 auto; text-align: center; }
+  .hero { min-height: 0; grid-template-columns: minmax(0,1fr); padding-top: 38px; padding-bottom: 44px; }
+  .hero-art { height: 300px; min-width: 0; }
+  .orbit-a { width: min(90vw, 420px); }
+  .orbit-b { width: min(80vw, 360px); }
+  .float-python { left: 0; }
+  .float-block { right: 0; }
+  .intro-strip, .section-heading, .cta-card, .footer-inner { align-items: flex-start; flex-direction: column; gap: 18px; }
+  .strip-stats { gap: 24px; flex-wrap: wrap; }
+  .language-grid, .steps-grid, .dark-band-inner { grid-template-columns: minmax(0,1fr); }
+  .dark-band-inner { gap: 30px; }
+  .cta-card { padding: 24px; }
+  .app-view { padding-top: 20px; }
+  .learn-layout, .practice-layout, .fight-layout { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .learn-sidebar, .practice-sidebar { width: 100%; }
+  .lesson-content { padding: 20px; }
+  .challenge-card, .workspace-card { padding: 16px; }
+  .editor-actions { flex-wrap: wrap; }
+  .block-layout { grid-template-columns: minmax(0,1fr); }
+  .fight-lobby, .fight-match { padding: 20px; }
+  .fight-mode-select { flex-wrap: wrap; }
+}
+@media (max-width: 420px) {
+  .header-actions .button { padding: 7px 8px; }
+  .header-actions .button-primary span { display: none; }
+  .user-pill { max-width: 130px; overflow: hidden; }
+  .user-pill #header-username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hero h1 { font-size: clamp(34px, 10vw, 46px); letter-spacing: -1.5px; }
+  .hero-actions { flex-wrap: wrap; }
+  .section-wrap { width: 92%; }
+  .code-editor { font-size: 13px; }
+}
+/* Auth form remains reachable in split-screen and landscape */
+body.auth-open { height: auto; min-height: 100dvh; overflow-y: auto; }
+body.auth-open .modal-backdrop { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+body.auth-open .auth-modal { max-height: none; overflow: visible; margin: auto; }
+@media (max-height: 560px) {
+  body.auth-open .modal-backdrop { align-items: flex-start; }
+  body.auth-open .auth-modal { margin: 8px auto; }
+}
