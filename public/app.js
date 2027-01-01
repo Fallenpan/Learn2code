@@ -1,3 +1,13 @@
+// Keep the primary entry buttons responsive even if later page setup encounters an error.
+document.addEventListener('click', event => {
+  const button = event.target.closest('#get-started, #login-open, #signup-open, #cta-signup');
+  if (!button) return;
+  event.preventDefault();
+  if (button.id === 'login-open') openAuth('login');
+  else if (button.id === 'signup-open' || button.id === 'cta-signup') state.user ? setView('dashboard') : openAuth('register');
+  else state.user ? setView('dashboard') : openAuth('login');
+});
+
 // Codecraft Arena interface language switcher (English / Thai).
 (() => {
   const translations = {
@@ -668,10 +678,7 @@ $$('[data-action]').forEach(button => button.addEventListener('click', () => {
   if (action === 'start-practice') openAuth('login', () => setView('play'));
   if (action === 'open-python' || action === 'open-lua' || action === 'open-block') gatedAction(() => { state.lang = action === 'open-python' ? 'python' : action === 'open-lua' ? 'lua' : 'block'; setView('play'); });
 }));
-$('#login-open').addEventListener('click', () => openAuth('login'));
-$('#get-started').addEventListener('click', () => state.user ? setView('dashboard') : openAuth('login'));
-$('#signup-open').addEventListener('click', () => openAuth('register'));
-$('#cta-signup').addEventListener('click', () => state.user ? setView('dashboard') : openAuth('register'));
+// Primary home/auth buttons are handled by the delegated listener near the top of this file.
 // Authentication is a dedicated full-screen page; it cannot be dismissed by tapping outside.
 $$('[data-auth-mode]').forEach(button => button.addEventListener('click', () => { state.authMode = button.dataset.authMode; renderAuthMode(); $('#auth-message').textContent = ''; }));
 let lastSignupEmail = '';
